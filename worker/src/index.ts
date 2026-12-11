@@ -1,0 +1,113 @@
+import Anthropic from "@anthropic-ai/sdk";
+import { SYSTEM_PROMPT } from "./prompt";
+
+interface Env {
+  ANTHROPIC_API_KEY: string;
+  ALLOWED_ORIGIN: string;
+}
+
+type Turn = { role: "user" | "assistant"; content: string };
+
+const MODEL = "claude-sonnet-5-5";
+const MAX_TURNS = 12; // 대화 한 번에 주고받는 말 수 상한(방문자+도우미)
+const MAX_CHARS = 800; // 방문자 말 한 번의 글자 수 상한
+const MAX_TOKENS = 1024; // 답변 길이 상한
+
+const COUNSEL_HINT =
+  "이 질문은 제가 답하기 어렵습니다. 상담 신청(/counsel/)이나 전화 051-832-7227로 문의해 주세요.";
+
+function cors(env: Env, origin: string | null): Record<string, string> {
+  const allowed = origin === env.ALLOWED_ORIGIN ? origin : env.ALLOWED_ORIGIN;
+  return {
+    "Access-Control-Allow-Origin": allowed,
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Max-Age": "86400",
+    Vary: "Origin",
+  };
+}
+
+function json(body: unknown, status: number, headers: Record<string, string>) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...headers, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
+  });
+}
+
+function validate(input: unknown): Turn[] | string {
+  if (!input || typeof input !== "object" || !Array.isArray((input as { messages?: unknown }).messages)) {
+    return "잘못된 요청입니다.";
+  }
+  const list = (input as { messages: unknown[] }).messages;
+  if (list.length === 0 || list.length > MAX_TURNS) {
+    return "대화가 길어졌습니다. 새로 시작하시거나 상담 신청을 이용해 주세요.";
+  }
+  const turns: Turn[] = [];
+  for (const [i, m] of list.entries()) {
+    if (!m || typeof m !== "object") return "잘못된 요청입니다.";
+    const { role, content } = m as { role?: unknown; content?: unknown };
+    const expected = i % 2 === 0 ? "user" : "assistant";
+    if (role !== expected || typeof content !== "string" || !content.trim()) return "잘못된 요청입니다.";
+    if (role === "user" && content.length > MAX_CHARS) return `질문은 ${MAX_CHARS}자 안으로 써 주세요.`;
+    turns.push({ role: expected, content: content.slice(0, 4000) });
+  }
+  if (turns[turns.length - 1].role !== "user") return "잘못된 요청입니다.";
+  return turns;
+}
+
+export default {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    const origin = request.headers.get("Origin");
+    const headers = cors(env, origin);
+
+    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
+    if (request.method !== "POST") return json({ error: "POST만 받습니다." }, 405, headers);
+    if (origin !== env.ALLOWED_ORIGIN) return json({ error: "허용되지 않은 출처입니다." }, 403, headers);
+
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      return json({ error: "잘못된 요청입니다." }, 400, headers);
+    }
+    const turns = validate(body);
+    if (typeof turns === "string") return json({ error: turns }, 400, headers);
+
+    const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
+    try {
+      const response = await client.beta.messages.create({
+        model: MODEL,
+        max_tokens: MAX_TOKENS,
+        betas: ["server-side-fallback-2026-07-01"],
+        fallbacks: "default",
+        thinking: { type: "between_tools" },
+        output_config: { effort: "low" },
+        cache_control: { type: "ephemeral" },
+        system: SYSTEM_PROMPT,
+        messages: turns,
+      });
+
+      if (response.stop_reason === "refusal") {
+        return json({ reply: COUNSEL_HINT }, 200, headers);
+      }
+      const text = response.content
+        .flatMap((block) => (block.type === "text" ? [block.text] : []))
+        .join("\n")
+        .trim();
+      if (!text) return json({ reply: COUNSEL_HINT }, 200, headers);
+      const reply = response.stop_reason === "max_tokens" ? `${text}…` : text;
+      return json({ reply }, 200, headers);
+    } catch (err) {
+      // 대화 내용은 기록하지 않고, 오류 종류만 남깁니다.
+      if (err instanceof Anthropic.RateLimitError) {
+        return json({ error: "지금 문의가 많습니다. 잠시 뒤 다시 시도해 주세요." }, 429, headers);
+      }
+      if (err instanceof Anthropic.APIError) {
+        console.error("anthropic_error", err.status);
+      } else {
+        console.error("worker_error");
+      }
+      return json({ error: "잠시 답변을 드릴 수 없습니다. 전화 051-832-7227로 문의해 주세요." }, 502, headers);
+    }
+  },
+};

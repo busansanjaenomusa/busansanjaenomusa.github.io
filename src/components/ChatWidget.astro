@@ -1,0 +1,148 @@
+---
+import { SITE } from '../data/site';
+// 실제 주소가 있으면 실제 답변, 미리보기 빌드에서는 예시 답변으로 동작합니다.
+const endpoint = SITE.chatEndpoint;
+const demo = !endpoint && process.env.PREVIEW === '1';
+const show = Boolean(endpoint) || demo;
+---
+{show && (
+  <div class="chat" data-endpoint={endpoint} data-demo={demo ? '1' : '0'}>
+    <button type="button" class="chat-open" aria-expanded="false" aria-controls="chat-panel">
+      <span aria-hidden="true">💬</span> AI 상담 도우미
+    </button>
+    <section id="chat-panel" class="chat-panel" hidden aria-label="AI 상담 도우미">
+      <header class="chat-head">
+        <strong>AI 상담 도우미</strong>
+        <button type="button" class="chat-close" aria-label="닫기">✕</button>
+      </header>
+      <p class="chat-note">
+        AI가 일반적인 안내를 드립니다. 법률 자문이 아니며 틀릴 수 있습니다.
+        이름·연락처·주민번호·회사 이름·병명은 쓰지 마세요. 사건 검토는 <a href="/counsel/">상담 신청</a>이나 <a href={SITE.telHref}>{SITE.tel}</a>로 해 주세요.
+        대화는 저장하지 않으며, 답변을 만들려고 미국의 Anthropic으로 전송됩니다(<a href="/privacy/">처리방침</a>).
+      </p>
+      <ol class="chat-log" aria-live="polite">
+        <li class="bot">안녕하세요. 산재, 임금체불·퇴직금, 부당해고에 대해 궁금한 점을 짧게 물어보세요.</li>
+      </ol>
+      <form class="chat-form">
+        <label class="sr" for="chat-input">질문</label>
+        <textarea id="chat-input" rows="2" maxlength="800" placeholder="예: 출퇴근길 사고도 산재가 되나요?" required></textarea>
+        <button type="submit">보내기</button>
+      </form>
+    </section>
+  </div>
+)}
+
+<script>
+  const MAX_TURNS = 12;
+  const DEMO_REPLY =
+    '미리보기라서 실제 AI 대신 예시 답변을 보여 드립니다. 실제로는 Claude Sonnet 5.5가 일반적인 안내를 짧게 드리고, 사건 검토가 필요하면 상담 신청(/counsel/)을 권합니다.';
+
+  for (const root of document.querySelectorAll<HTMLElement>('.chat')) {
+    const endpoint = root.dataset.endpoint ?? '';
+    const demo = root.dataset.demo === '1';
+    const open = root.querySelector<HTMLButtonElement>('.chat-open')!;
+    const panel = root.querySelector<HTMLElement>('.chat-panel')!;
+    const close = root.querySelector<HTMLButtonElement>('.chat-close')!;
+    const log = root.querySelector<HTMLOListElement>('.chat-log')!;
+    const form = root.querySelector<HTMLFormElement>('.chat-form')!;
+    const input = root.querySelector<HTMLTextAreaElement>('textarea')!;
+    const send = form.querySelector<HTMLButtonElement>('button')!;
+    const history: { role: 'user' | 'assistant'; content: string }[] = [];
+
+    const toggle = (on: boolean) => {
+      panel.hidden = !on;
+      open.hidden = on;
+      open.setAttribute('aria-expanded', String(on));
+      if (on) input.focus();
+      else open.focus();
+    };
+    open.addEventListener('click', () => toggle(true));
+    close.addEventListener('click', () => toggle(false));
+    root.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) toggle(false); });
+
+    const add = (who: 'user' | 'bot', text: string) => {
+      const li = document.createElement('li');
+      li.className = who;
+      li.textContent = text;
+      log.append(li);
+      log.scrollTop = log.scrollHeight;
+      return li;
+    };
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); }
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+      if (history.length + 1 > MAX_TURNS) {
+        add('bot', '대화가 길어졌습니다. 자세한 내용은 상담 신청이나 전화로 문의해 주세요.');
+        return;
+      }
+      add('user', text);
+      input.value = '';
+      send.disabled = true;
+      const wait = add('bot', '답변을 쓰는 중입니다…');
+      history.push({ role: 'user', content: text });
+      try {
+        let reply: string;
+        if (demo) {
+          await new Promise((r) => setTimeout(r, 700));
+          reply = DEMO_REPLY;
+        } else {
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ messages: history }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || typeof data.reply !== 'string') throw new Error(data.error || '');
+          reply = data.reply;
+        }
+        wait.textContent = reply;
+        history.push({ role: 'assistant', content: reply });
+      } catch (err) {
+        history.pop();
+        wait.textContent = (err instanceof Error && err.message) || '잠시 답변을 드릴 수 없습니다. 전화로 문의해 주세요.';
+        wait.classList.add('err');
+      } finally {
+        send.disabled = false;
+        input.focus();
+      }
+    });
+  }
+</script>
+
+<style>
+  .chat { position: fixed; right: 16px; bottom: 16px; z-index: 20; font-size: 15.5px; }
+  .chat-open {
+    border: 0; border-radius: 999px; padding: 12px 18px; cursor: pointer;
+    background: var(--brand); color: #fff; font: inherit; font-weight: 600;
+    box-shadow: 0 4px 14px rgb(0 0 0 / 0.18);
+  }
+  @media (prefers-color-scheme: dark) { .chat-open { color: #111412; } }
+  .chat-panel {
+    width: min(380px, calc(100vw - 32px)); height: min(560px, calc(100vh - 32px));
+    display: flex; flex-direction: column; background: var(--surface); color: var(--ink);
+    border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 8px 28px rgb(0 0 0 / 0.2);
+    overflow: hidden;
+  }
+  .chat-panel[hidden] { display: none; }
+  .chat-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  .chat-close { border: 0; background: none; color: var(--muted); font-size: 18px; cursor: pointer; padding: 4px 8px; }
+  .chat-note { margin: 0; padding: 10px 14px; font-size: 13px; line-height: 1.55; color: var(--muted); background: var(--soft); }
+  .chat-log { list-style: none; margin: 0; padding: 12px 14px; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+  .chat-log li { max-width: 88%; padding: 8px 12px; border-radius: 12px; white-space: pre-wrap; line-height: 1.6; }
+  .chat-log .bot { background: var(--soft); align-self: flex-start; }
+  .chat-log .user { background: var(--brand); color: #fff; align-self: flex-end; }
+  @media (prefers-color-scheme: dark) { .chat-log .user { color: #111412; } }
+  .chat-log .err { outline: 1px solid var(--focus); }
+  .chat-form { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--line); }
+  .chat-form textarea { flex: 1; resize: none; font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); }
+  .chat-form button { border: 0; border-radius: 8px; padding: 0 14px; background: var(--brand); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+  @media (prefers-color-scheme: dark) { .chat-form button { color: #111412; } }
+  .chat-form button:disabled { opacity: 0.6; cursor: wait; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>

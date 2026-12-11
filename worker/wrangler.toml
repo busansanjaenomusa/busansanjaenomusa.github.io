@@ -1,0 +1,10 @@
+name = "busansanjae-chat"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+ALLOWED_ORIGIN = "https://busansanjaenomusa.github.io"
+
+# API 키는 여기에 쓰지 않습니다. 본인이 아래 명령으로 직접 넣습니다.
+#   npx wrangler secret put ANTHROPIC_API_KEY
