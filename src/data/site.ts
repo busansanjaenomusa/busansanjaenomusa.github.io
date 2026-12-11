@@ -21,7 +21,7 @@ export const SITE = {
   tiktok: 'https://www.tiktok.com/@shinnomu7',
   counselForm: 'https://docs.google.com/forms/d/e/1FAIpQLSeNWCvBmsJE7Ca7977fDL_7joY3UBAvwyQxhinpvDDERxwnxA/viewform',
   // AI 상담 도우미 중계 주소(Cloudflare Worker). 비워 두면 도우미가 화면에 나오지 않습니다.
-  chatEndpoint: '',
+  chatEndpoint: 'https://busansanjae-chat.alskejdj8.workers.dev',
   naverVerification: '64c129edf52575c7992093e9ad9b9a5f94254691',
 };
 
