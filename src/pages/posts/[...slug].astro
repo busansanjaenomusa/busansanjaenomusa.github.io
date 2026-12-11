@@ -35,8 +35,8 @@ const article = {
 <Base title={d.title} description={d.summary} image={d.image} type="article" jsonld={[article]} noindex={d.draft}>
   <article class="read">
     <header class="article-head">
-      <span class="post-meta"><a href={`/posts/category/${categorySlug(d.category)}/`}>{d.category}</a></span>
-      <h1>{d.title}</h1>
+      <span class="post-meta"><a href={`/posts/category/${categorySlug(d.category)}/`} data-pagefind-filter="분류">{d.category}</a></span>
+      <h1 data-pagefind-meta="title">{d.title}</h1>
       <p class="summary">{d.summary}</p>
       <p class="post-meta">
         공인노무사 신명석 · <time datetime={d.date.toISOString()}>{fmtDate(d.date)}</time>
@@ -48,7 +48,7 @@ const article = {
         <iframe src={`https://www.youtube-nocookie.com/embed/${ytId}`} title={`${d.title} 영상`} loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe>
       </div>
     )}
-    <div class="prose"><Content /></div>
+    <div class="prose" data-pagefind-body><Content /></div>
     <aside class="author" aria-label="글쓴이">
       <div class="mark" aria-hidden="true">신</div>
       <div>

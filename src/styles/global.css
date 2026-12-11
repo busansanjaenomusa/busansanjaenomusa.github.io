@@ -158,3 +158,18 @@ h2.title { font-size: 26px; margin: 0; }
 .site-footer p { margin: 0 0 6px; }
 .site-footer nav { display: flex; flex-wrap: wrap; gap: 14px; }
 .site-footer a { color: var(--muted); }
+
+/* search (Pagefind UI) */
+#search {
+  --pagefind-ui-primary: var(--brand);
+  --pagefind-ui-text: var(--ink);
+  --pagefind-ui-background: var(--surface);
+  --pagefind-ui-border: var(--line);
+  --pagefind-ui-tag: var(--soft);
+  --pagefind-ui-border-width: 1px;
+  --pagefind-ui-border-radius: 10px;
+  --pagefind-ui-font: inherit;
+  margin-top: 8px;
+}
+#search .pagefind-ui__result-link { color: var(--link); }
+#search .pagefind-ui__result-excerpt { color: var(--muted); }

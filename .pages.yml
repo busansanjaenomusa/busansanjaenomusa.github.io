@@ -1,0 +1,68 @@
+# Pages CMS 설정 (https://app.pagescms.org 에서 GitHub로 로그인해 글을 씁니다)
+media:
+  input: public/uploads
+  output: /uploads
+
+content:
+  - name: posts
+    label: 글
+    type: collection
+    path: src/content/posts
+    filename: '{fields.slug}.md'
+    view:
+      fields: [title, category, date, draft]
+      primary: title
+      default: { sort: date, order: desc }
+    fields:
+      - name: title
+        label: 제목
+        type: string
+        required: true
+      - name: slug
+        label: 글 주소
+        description: '영어 소문자·숫자·하이픈(-)만 씁니다. 예: sanjae-application-steps → /posts/sanjae-application-steps/ 로 열립니다. 한 번 정하면 바꾸지 않는 게 좋습니다.'
+        type: string
+        required: true
+        pattern:
+          regex: '^[a-z0-9]+(-[a-z0-9]+)*$'
+          message: '영어 소문자, 숫자, 하이픈(-)만 쓸 수 있습니다.'
+      - name: date
+        label: 올린 날
+        type: date
+        required: true
+      - name: updated
+        label: 고친 날
+        description: 내용을 크게 고쳤을 때만 넣습니다.
+        type: date
+      - name: category
+        label: 분류
+        type: select
+        required: true
+        options:
+          values: ['산재·직업병', '공무상 재해', '임금체불·퇴직금', '부당해고·괴롭힘', '4대보험·휴가', '사업주 실무', '상담 사례']
+      - name: summary
+        label: 요약
+        description: 글 목록과 검색 결과, 네이버·구글 설명에 나오는 한두 문장입니다.
+        type: text
+        required: true
+        options:
+          maxlength: 200
+      - name: youtube
+        label: 유튜브 영상 주소
+        description: 넣으면 글 위에 영상이 붙습니다.
+        type: string
+      - name: image
+        label: 대표 이미지
+        description: 카카오톡·SNS에 공유될 때 보이는 그림입니다. 없으면 기본 그림이 나옵니다.
+        type: image
+      - name: tags
+        label: 태그
+        type: string
+        list: true
+      - name: draft
+        label: 임시 저장(사이트에 안 보임)
+        type: boolean
+        default: false
+      - name: body
+        label: 본문
+        type: rich-text
