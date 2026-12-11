@@ -94,7 +94,8 @@ const featured = FEATURED.map((t) => ALL_TOOLS.find((x) => x.title === t)!).filt
         <p><strong>{SITE.firm}</strong></p>
         <p class="muted">{SITE.address}<br />{SITE.addressDetail}</p>
         <div class="actions">
-          <a class="btn primary" href={SITE.telHref}>전화 {SITE.tel}</a>
+          <a class="btn primary" href="/counsel/">온라인 상담 신청</a>
+          <a class="btn" href={SITE.telHref}>전화 {SITE.tel}</a>
           <a class="btn" href={SITE.kakao} rel="noopener" target="_blank">카카오톡 오픈채팅</a>
           <a class="btn" href={SITE.map} rel="noopener" target="_blank">지도 보기</a>
         </div>

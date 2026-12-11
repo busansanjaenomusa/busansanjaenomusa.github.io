@@ -14,7 +14,7 @@ const OTHER_REPO_PAGES = [
   '/-Repository/jiyeok/',
   '/-Repository/parental.html',
 ];
-const STATIC_PAGES = ['/', '/posts/', '/calculators/', '/about/', '/annual-leave/', '/construction-daily-severance.html', '/resign-forms/', '/contract-forms/'];
+const STATIC_PAGES = ['/', '/posts/', '/calculators/', '/about/', '/counsel/', '/privacy/', '/annual-leave/', '/construction-daily-severance.html', '/resign-forms/', '/contract-forms/'];
 
 export const GET: APIRoute = async () => {
   const posts = (await getPosts()).filter((p) => !p.data.draft);

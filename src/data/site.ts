@@ -19,6 +19,7 @@ export const SITE = {
   blog: 'https://blog.naver.com/mappack200',
   tistory: 'https://note95242.tistory.com/',
   tiktok: 'https://www.tiktok.com/@shinnomu7',
+  counselForm: 'https://docs.google.com/forms/d/e/1FAIpQLSeNWCvBmsJE7Ca7977fDL_7joY3UBAvwyQxhinpvDDERxwnxA/viewform',
   naverVerification: '64c129edf52575c7992093e9ad9b9a5f94254691',
 };
 
