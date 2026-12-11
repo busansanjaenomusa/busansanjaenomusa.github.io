@@ -9,6 +9,7 @@ import { categoryImage, CATEGORIES } from '../data/categories';
 import { PHOTOS } from '../data/photos';
 
 const latest = (await getPosts()).slice(0, 5);
+const chatOn = Boolean(SITE.chatEndpoint) || process.env.PREVIEW === '1';
 const featured = FEATURED.map((t) => ALL_TOOLS.find((x) => x.title === t)!).filter(Boolean);
 ---
 <Base>
@@ -19,7 +20,7 @@ const featured = FEATURED.map((t) => ALL_TOOLS.find((x) => x.title === t)!).filt
       <p class="lead">부산 공인노무사 신명석입니다. 산재·직업병, 공무상 재해, 임금체불·퇴직금 상담은 무료로 해 드립니다.</p>
       <div class="actions">
         <a class="btn primary" href={SITE.telHref}>전화 상담 {SITE.tel}</a>
-        <a class="btn" href={SITE.kakao} rel="noopener" target="_blank">카카오톡 상담</a>
+        {chatOn && <button type="button" class="btn" data-chat-open>💬 AI에게 바로 묻기</button>}
         <a class="btn" href="/calculators/">무료 계산기 보기</a>
       </div>
       <p class="meta">{SITE.firm} · {SITE.address}</p>
@@ -33,6 +34,30 @@ const featured = FEATURED.map((t) => ALL_TOOLS.find((x) => x.title === t)!).filt
       <div class="trust-item"><strong>서류부터 함께</strong><span>소견서·계약서 검토부터 심사·재심사 청구까지</span></div>
     </div>
   </div>
+
+  {chatOn && (
+    <section class="section ai-ask" aria-labelledby="ai-ask-title">
+      <div class="wrap ai-ask-box">
+        <div class="ai-ask-copy">
+          <p class="eyebrow">AI 상담 도우미</p>
+          <h2 id="ai-ask-title" class="title">궁금한 건 지금 바로 AI에게 물어보세요</h2>
+          <p>산재, 임금체불·퇴직금, 부당해고에 대해 24시간 일반적인 안내를 드립니다. 사건 검토가 필요하면 노무사가 직접 상담해 드립니다.</p>
+        </div>
+        <div class="ai-ask-try">
+          <button type="button" class="ai-ask-input" data-chat-open>
+            <span>예: 출퇴근길 사고도 산재가 되나요?</span>
+            <strong>질문하기</strong>
+          </button>
+          <ul class="ai-ask-chips">
+            <li><button type="button" data-chat-open data-q="출퇴근길 사고도 산재가 되나요?">출퇴근길 사고도 산재?</button></li>
+            <li><button type="button" data-chat-open data-q="퇴직금은 어떻게 계산하나요?">퇴직금 계산 방법</button></li>
+            <li><button type="button" data-chat-open data-q="월급이 밀렸을 때 어떻게 해야 하나요?">월급이 밀렸어요</button></li>
+            <li><button type="button" data-chat-open data-q="산재 신청은 어떤 순서로 하나요?">산재 신청 순서</button></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  )}
 
   <section class="section pattern">
     <div class="wrap">
@@ -142,7 +167,6 @@ const featured = FEATURED.map((t) => ALL_TOOLS.find((x) => x.title === t)!).filt
         <div class="actions">
           <a class="btn primary" href="/counsel/">온라인 상담 신청</a>
           <a class="btn" href={SITE.telHref}>전화 {SITE.tel}</a>
-          <a class="btn" href={SITE.kakao} rel="noopener" target="_blank">카카오톡 오픈채팅</a>
           <a class="btn" href={SITE.map} rel="noopener" target="_blank">지도 보기</a>
         </div>
       </div>

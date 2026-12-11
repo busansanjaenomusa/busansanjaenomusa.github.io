@@ -8,26 +8,24 @@ const show = Boolean(endpoint) || demo;
 {show && (
   <div class="chat" data-endpoint={endpoint} data-demo={demo ? '1' : '0'}>
     <button type="button" class="chat-open" aria-expanded="false" aria-controls="chat-panel">
-      <span aria-hidden="true">💬</span> AI 상담 도우미
+      <span class="chat-open-mark" aria-hidden="true">AI</span>
+      <span class="chat-open-text"><strong>AI 상담 도우미</strong><small>산재·임금 궁금증 바로 묻기</small></span>
     </button>
     <section id="chat-panel" class="chat-panel" hidden aria-label="AI 상담 도우미">
       <header class="chat-head">
-        <strong>AI 상담 도우미</strong>
+        <span class="chat-avatar" aria-hidden="true">신</span>
+        <span class="chat-title"><strong>AI 상담 도우미</strong><small>부산산재노무사 · 일반 안내</small></span>
         <button type="button" class="chat-close" aria-label="닫기">✕</button>
       </header>
-      <p class="chat-note">
-        AI가 일반적인 안내를 드립니다. 법률 자문이 아니며 틀릴 수 있습니다.
-        이름·연락처·주민번호·회사 이름·병명은 쓰지 마세요. 사건 검토는 <a href="/counsel/">상담 신청</a>이나 <a href={SITE.telHref}>{SITE.tel}</a>로 해 주세요.
-        대화는 저장하지 않으며, 답변을 만들려고 미국의 Anthropic으로 전송됩니다(<a href="/privacy/">처리방침</a>).
-      </p>
       <ol class="chat-log" aria-live="polite">
-        <li class="bot">안녕하세요. 산재, 임금체불·퇴직금, 부당해고에 대해 궁금한 점을 짧게 물어보세요.</li>
+        <li class="bot">안녕하세요. 산재, 임금체불·퇴직금, 부당해고에 대해 궁금한 점을 짧게 물어보세요. 사건 검토는 <a href="/counsel/">상담 신청</a>이나 전화로 도와 드립니다.</li>
       </ol>
       <form class="chat-form">
         <label class="sr" for="chat-input">질문</label>
         <textarea id="chat-input" rows="2" maxlength="800" placeholder="예: 출퇴근길 사고도 산재가 되나요?" required></textarea>
-        <button type="submit">보내기</button>
+        <button type="submit" aria-label="보내기">보내기</button>
       </form>
+      <p class="chat-note">AI 일반 안내이며 법률 자문이 아닙니다. 이름·연락처·병명 같은 개인정보는 쓰지 마세요. <a href="/privacy/">개인정보 처리방침</a></p>
     </section>
   </div>
 )}
@@ -35,7 +33,7 @@ const show = Boolean(endpoint) || demo;
 <script>
   const MAX_TURNS = 12;
   const DEMO_REPLY =
-    '미리보기라서 실제 AI 대신 예시 답변을 보여 드립니다. 실제로는 Claude Sonnet 5.5가 일반적인 안내를 짧게 드리고, 사건 검토가 필요하면 상담 신청(/counsel/)을 권합니다.';
+    '미리보기라서 실제 AI 대신 예시 답변을 보여 드립니다. 실제로는 Claude Haiku 5.5가 일반적인 안내를 짧게 드리고, 사건 검토가 필요하면 상담 신청(/counsel/)을 권합니다.';
 
   for (const root of document.querySelectorAll<HTMLElement>('.chat')) {
     const endpoint = root.dataset.endpoint ?? '';
@@ -59,6 +57,16 @@ const show = Boolean(endpoint) || demo;
     open.addEventListener('click', () => toggle(true));
     close.addEventListener('click', () => toggle(false));
     root.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) toggle(false); });
+
+    // 본문의 [data-chat-open] 버튼으로도 열 수 있게 합니다. data-q가 있으면 그 질문을 바로 보냅니다.
+    document.addEventListener('click', (e) => {
+      const t = (e.target as HTMLElement).closest<HTMLElement>('[data-chat-open]');
+      if (!t) return;
+      e.preventDefault();
+      toggle(true);
+      const q = t.dataset.q;
+      if (q && !send.disabled) { input.value = q; form.requestSubmit(); }
+    });
 
     const add = (who: 'user' | 'bot', text: string) => {
       const li = document.createElement('li');
@@ -116,33 +124,70 @@ const show = Boolean(endpoint) || demo;
 </script>
 
 <style>
-  .chat { position: fixed; right: 16px; bottom: 16px; z-index: 20; font-size: 15.5px; }
-  .chat-open {
-    border: 0; border-radius: 999px; padding: 12px 18px; cursor: pointer;
-    background: var(--brand); color: #fff; font: inherit; font-weight: 600;
-    box-shadow: 0 4px 14px rgb(0 0 0 / 0.18);
+  .chat { position: fixed; right: 18px; bottom: 18px; z-index: 30; font-size: 15.5px;
+    --c-deep: #123a2c; --c-deep2: #1d5640; --c-gold: #c8a24a; --c-paper: #fbfaf6; --c-bot: #ffffff; --c-ink: #1b231f; --c-line: rgb(18 58 44 / 0.12); }
+  @media (prefers-color-scheme: dark) {
+    .chat { --c-paper: #141a17; --c-bot: #1d2521; --c-ink: #e6ebe7; --c-line: rgb(255 255 255 / 0.1); }
   }
-  @media (prefers-color-scheme: dark) { .chat-open { color: #111412; } }
+  .chat-open {
+    display: flex; align-items: center; gap: 12px; border: 0; cursor: pointer; font: inherit; text-align: left;
+    padding: 10px 20px 10px 10px; border-radius: 999px; color: #fff;
+    background: linear-gradient(135deg, var(--c-deep2), var(--c-deep));
+    box-shadow: 0 10px 28px rgb(18 58 44 / 0.35), 0 0 0 3px rgb(200 162 74 / 0.55);
+    transition: transform .18s ease, box-shadow .18s ease;
+  }
+  .chat-open:hover { transform: translateY(-2px); box-shadow: 0 14px 34px rgb(18 58 44 / 0.42), 0 0 0 3px var(--c-gold); }
+  .chat-open-mark { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%;
+    background: var(--c-gold); color: var(--c-deep); font-weight: 800; font-size: 15px; letter-spacing: .02em; }
+  .chat-open-text { display: flex; flex-direction: column; line-height: 1.25; }
+  .chat-open-text strong { font-size: 15.5px; }
+  .chat-open-text small { font-size: 12.5px; opacity: .8; }
+  @media (max-width: 560px) { .chat-open-text small { display: none; } .chat-open { padding-right: 16px; } }
+  .chat-open[hidden] { display: none; }
+
   .chat-panel {
-    width: min(380px, calc(100vw - 32px)); height: min(560px, calc(100vh - 32px));
-    display: flex; flex-direction: column; background: var(--surface); color: var(--ink);
-    border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 8px 28px rgb(0 0 0 / 0.2);
-    overflow: hidden;
+    width: min(420px, calc(100vw - 24px)); height: min(640px, calc(100vh - 36px));
+    display: flex; flex-direction: column; color: var(--c-ink); background: var(--c-paper);
+    border-radius: 20px; overflow: hidden;
+    box-shadow: 0 24px 60px rgb(10 30 22 / 0.35), 0 0 0 1px var(--c-line);
   }
   .chat-panel[hidden] { display: none; }
-  .chat-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--line); }
-  .chat-close { border: 0; background: none; color: var(--muted); font-size: 18px; cursor: pointer; padding: 4px 8px; }
-  .chat-note { margin: 0; padding: 10px 14px; font-size: 13px; line-height: 1.55; color: var(--muted); background: var(--soft); }
-  .chat-log { list-style: none; margin: 0; padding: 12px 14px; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
-  .chat-log li { max-width: 88%; padding: 8px 12px; border-radius: 12px; white-space: pre-wrap; line-height: 1.6; }
-  .chat-log .bot { background: var(--soft); align-self: flex-start; }
-  .chat-log .user { background: var(--brand); color: #fff; align-self: flex-end; }
-  @media (prefers-color-scheme: dark) { .chat-log .user { color: #111412; } }
-  .chat-log .err { outline: 1px solid var(--focus); }
-  .chat-form { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--line); }
-  .chat-form textarea { flex: 1; resize: none; font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); }
-  .chat-form button { border: 0; border-radius: 8px; padding: 0 14px; background: var(--brand); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
-  @media (prefers-color-scheme: dark) { .chat-form button { color: #111412; } }
+  .chat-head {
+    position: relative; display: flex; align-items: center; gap: 12px; padding: 16px 16px 16px 18px; color: #fff;
+    background: radial-gradient(120% 140% at 100% 0%, rgb(200 162 74 / 0.28), transparent 55%), linear-gradient(135deg, var(--c-deep2), var(--c-deep));
+  }
+  .chat-head::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
+    background: linear-gradient(90deg, var(--c-gold), rgb(200 162 74 / 0)); }
+  .chat-avatar { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; flex: none;
+    background: var(--c-gold); color: var(--c-deep); font-weight: 800; box-shadow: 0 0 0 3px rgb(255 255 255 / 0.18); }
+  .chat-title { display: flex; flex-direction: column; flex: 1; line-height: 1.3; }
+  .chat-title strong { font-size: 16.5px; }
+  .chat-title small { font-size: 12.5px; color: #e9d9ae; }
+  .chat-close { border: 0; background: rgb(255 255 255 / 0.12); color: #fff; width: 34px; height: 34px; border-radius: 50%;
+    font-size: 15px; cursor: pointer; }
+  .chat-close:hover { background: rgb(255 255 255 / 0.22); }
+
+  .chat-log { list-style: none; margin: 0; padding: 18px 16px; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
+    background-image: radial-gradient(rgb(18 58 44 / 0.07) 1px, transparent 1px); background-size: 18px 18px; }
+  @media (prefers-color-scheme: dark) { .chat-log { background-image: radial-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px); } }
+  .chat-log li { max-width: 86%; padding: 10px 14px; white-space: pre-wrap; line-height: 1.65; }
+  .chat-log .bot { align-self: flex-start; background: var(--c-bot); border-radius: 4px 16px 16px 16px;
+    border-left: 3px solid var(--c-gold); box-shadow: 0 2px 10px rgb(18 58 44 / 0.08); }
+  .chat-log .bot a { color: inherit; text-decoration-color: var(--c-gold); text-underline-offset: 3px; }
+  .chat-log .user { align-self: flex-end; color: #fff; border-radius: 16px 4px 16px 16px;
+    background: linear-gradient(135deg, var(--c-deep2), var(--c-deep)); box-shadow: 0 4px 12px rgb(18 58 44 / 0.22); }
+  .chat-log .err { border-left-color: #b4432f; }
+
+  .chat-form { display: flex; gap: 8px; padding: 12px; background: var(--c-paper); border-top: 1px solid var(--c-line); }
+  .chat-form textarea { flex: 1; resize: none; font: inherit; padding: 10px 14px; border-radius: 14px; color: var(--c-ink);
+    background: var(--c-bot); border: 1px solid var(--c-line); outline: none; }
+  .chat-form textarea:focus { border-color: var(--c-gold); box-shadow: 0 0 0 3px rgb(200 162 74 / 0.25); }
+  .chat-form button { border: 0; border-radius: 14px; padding: 0 16px; font: inherit; font-weight: 700; cursor: pointer;
+    background: var(--c-gold); color: var(--c-deep); }
+  .chat-form button:hover { filter: brightness(1.05); }
   .chat-form button:disabled { opacity: 0.6; cursor: wait; }
+  .chat-note { margin: 0; padding: 0 14px 10px; font-size: 11.5px; line-height: 1.5; color: #7b847f; background: var(--c-paper); text-align: center; }
+  .chat-note a { color: inherit; }
+  @media (prefers-reduced-motion: reduce) { .chat-open { transition: none; } .chat-open:hover { transform: none; } }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 </style>
