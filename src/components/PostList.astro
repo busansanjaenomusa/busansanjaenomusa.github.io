@@ -1,0 +1,20 @@
+---
+import { postUrl, fmtDate, type Post } from '../data/posts';
+interface Props { posts: Post[]; empty?: string }
+const { posts, empty = '아직 올라온 글이 없습니다.' } = Astro.props;
+---
+{posts.length === 0 ? (
+  <p class="empty">{empty}</p>
+) : (
+  <ul class="post-list">
+    {posts.map((p) => (
+      <li>
+        <a href={postUrl(p)}>
+          <span class="post-meta">{p.data.category} · <time datetime={p.data.date.toISOString()}>{fmtDate(p.data.date)}</time>{p.data.draft && ' · 초안'}</span>
+          <h3>{p.data.title}</h3>
+          <p>{p.data.summary}</p>
+        </a>
+      </li>
+    ))}
+  </ul>
+)}

@@ -1,0 +1,85 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITE, abs } from '../data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  type?: 'website' | 'article';
+  jsonld?: Record<string, unknown>[];
+  noindex?: boolean;
+}
+const { title, description = SITE.description, image = '/og.png', type = 'website', jsonld = [], noindex = false } = Astro.props;
+const fullTitle = title ? `${title} | ${SITE.name}` : SITE.title;
+const canonical = new URL(Astro.url.pathname, SITE.url).href;
+
+const org = {
+  '@context': 'https://schema.org',
+  '@type': 'LegalService',
+  '@id': `${SITE.url}/#org`,
+  name: SITE.firm,
+  alternateName: SITE.shortName,
+  url: SITE.url + '/',
+  image: abs('/og.png'),
+  telephone: '+82-51-832-7227',
+  email: SITE.email,
+  priceRange: '초기 상담 무료',
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: '녹산산단232로 38-26 304호 (송정동)',
+    addressLocality: '강서구',
+    addressRegion: '부산광역시',
+    addressCountry: 'KR',
+  },
+  areaServed: ['부산 강서구', '부산', '김해', '창원', '울산', '경남'],
+  knowsAbout: ['산업재해 보상', '직업병', '공무상 재해', '임금체불', '퇴직금', '부당해고', '직장 내 괴롭힘'],
+  founder: { '@id': `${SITE.url}/#person` },
+  sameAs: [SITE.youtube, 'https://www.youtube.com/@busansanjae', SITE.blog, SITE.tistory, SITE.tiktok, SITE.kakao],
+};
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  '@id': `${SITE.url}/#person`,
+  name: '신명석',
+  jobTitle: '대표 공인노무사',
+  worksFor: { '@id': `${SITE.url}/#org` },
+  url: SITE.url + '/about/',
+  sameAs: [SITE.youtube, SITE.blog, SITE.tiktok],
+};
+const ld = [org, person, ...jsonld];
+---
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="naver-site-verification" content={SITE.naverVerification} />
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={title ?? SITE.title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={abs(image)} />
+    <meta property="og:locale" content="ko_KR" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="alternate" type="application/rss+xml" title={SITE.name} href="/rss.xml" />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" />
+    {ld.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
+  </head>
+  <body>
+    <Header />
+    <main id="main"><slot /></main>
+    <Footer />
+  </body>
+</html>
