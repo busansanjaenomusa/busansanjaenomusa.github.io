@@ -5,7 +5,8 @@ import ToolCard from '../components/ToolCard.astro';
 import { SITE } from '../data/site';
 import { ALL_TOOLS, FEATURED } from '../data/calculators';
 import { getPosts } from '../data/posts';
-import { categoryImage } from '../data/categories';
+import { categoryImage, CATEGORIES } from '../data/categories';
+import { PHOTOS } from '../data/photos';
 
 const latest = (await getPosts()).slice(0, 5);
 const featured = FEATURED.map((t) => ALL_TOOLS.find((x) => x.title === t)!).filter(Boolean);
@@ -33,6 +34,25 @@ const featured = FEATURED.map((t) => ALL_TOOLS.find((x) => x.title === t)!).filt
       <div class="grid">
         {featured.map((t) => <ToolCard tool={t} />)}
       </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 class="title">분야별로 찾아보기</h2>
+        <a class="more" href="/posts/">전체 글 보기</a>
+      </div>
+      <ul class="photo-tiles">
+        {CATEGORIES.map((c, i) => (
+          <li class={i === 0 ? 'big' : ''}>
+            <a href={`/posts/category/${c.slug}/`}>
+              <img src={c.image} alt="" width="1200" height="800" loading="lazy" decoding="async" />
+              <span>{c.name}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
     </div>
   </section>
 
@@ -81,6 +101,17 @@ const featured = FEATURED.map((t) => ALL_TOOLS.find((x) => x.title === t)!).filt
     </div>
   </section>
 
+  <section class="photo-band" style={`background-image: url(${PHOTOS.band})`}>
+    <div class="wrap">
+      <p class="quote">소견서 한 장, 계약서 문구 하나가 결과를 바꿉니다.</p>
+      <p class="sub">혼자 준비하기 어려우시면 서류부터 같이 보겠습니다.</p>
+      <div class="actions">
+        <a class="btn primary" href="/counsel/">온라인 상담 신청</a>
+        <a class="btn" href={SITE.telHref}>전화 {SITE.tel}</a>
+      </div>
+    </div>
+  </section>
+
   <section class="section" id="contact">
     <div class="wrap contact">
       <div>
@@ -95,6 +126,7 @@ const featured = FEATURED.map((t) => ALL_TOOLS.find((x) => x.title === t)!).filt
         <p class="muted">없는 서류가 있어도 괜찮습니다. 상담하면서 무엇을 어디서 받으면 되는지 함께 정리해 드립니다.</p>
       </div>
       <div class="box">
+        <img class="box-photo" src={PHOTOS.office} alt="" width="1200" height="700" loading="lazy" decoding="async" />
         <p><strong>{SITE.firm}</strong></p>
         <p class="muted">{SITE.address}<br />{SITE.addressDetail}</p>
         <div class="actions">

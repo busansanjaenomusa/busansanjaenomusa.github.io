@@ -2,8 +2,11 @@
 import Base from '../layouts/Base.astro';
 import ToolCard from '../components/ToolCard.astro';
 import { TOOL_GROUPS, ALL_TOOLS } from '../data/calculators';
+import PageBanner from '../components/PageBanner.astro';
+import { PHOTOS, GROUP_PHOTO } from '../data/photos';
 ---
 <Base title="무료 계산기·서식" description="산재 보상금, 공무원 장해급여, 연차·연차수당, 월급 실수령액, 교대근무 월급, 건설일용직 퇴직금 계산기와 사직서·근로계약서 한글 양식을 무료로 쓰실 수 있습니다.">
+  <PageBanner src={PHOTOS.calculators} kicker="누구나 무료" title="계산기·서식 모음" />
   <div class="wrap" data-pagefind-body>
     <header class="article-head">
       <h1>무료 계산기·서식</h1>
@@ -14,7 +17,10 @@ import { TOOL_GROUPS, ALL_TOOLS } from '../data/calculators';
     </header>
     {TOOL_GROUPS.map((g) => (
       <section class="section" id={g.id}>
-        <div class="section-head"><h2 class="title">{g.name}</h2></div>
+        <figure class="group-head">
+          {GROUP_PHOTO[g.id] && <img src={GROUP_PHOTO[g.id]} alt="" width="1200" height="800" loading="lazy" decoding="async" />}
+          <h2 class="title">{g.name}</h2>
+        </figure>
         <div class="grid">{g.items.map((t) => <ToolCard tool={t} />)}</div>
       </section>
     ))}

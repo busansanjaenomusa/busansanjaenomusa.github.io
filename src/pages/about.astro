@@ -1,9 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
 import { SITE } from '../data/site';
+import PageBanner from '../components/PageBanner.astro';
+import { PHOTOS } from '../data/photos';
 ---
 <Base title="소개" description="20년 경력 공인노무사 신명석(대신노무법인 송정, 부산)을 소개합니다.">
+  <PageBanner src={PHOTOS.about} kicker="20년 경력 공인노무사" title="공인노무사 신명석" />
   <div class="read article-head">
+    {PHOTOS.profile && <img class="profile" src={PHOTOS.profile} alt="공인노무사 신명석" width="160" height="160" />}
     <p class="post-meta">20년 경력 공인노무사</p>
     <h1>공인노무사 신명석</h1>
     <p class="summary">{SITE.firm} (부산)</p>
@@ -21,6 +25,7 @@ import { SITE } from '../data/site';
         <li>유튜브 '부산산재노무사' 채널 운영</li>
         <li>무료 계산기와 서식을 만들어 공개</li>
       </ul>
+      <figure class="inline-photo"><img src={PHOTOS.office} alt="" width="1200" height="700" loading="lazy" decoding="async" /></figure>
       <h2>찾아오시는 길</h2>
       <p>{SITE.address}<br />{SITE.addressDetail}<br /><a href={SITE.map} rel="noopener" target="_blank">지도 보기</a></p>
       <p>전화 <a href={SITE.telHref}>{SITE.tel}</a> · <a href={SITE.kakao} rel="noopener" target="_blank">카카오톡 오픈채팅</a></p>

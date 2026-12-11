@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import PostList from '../../components/PostList.astro';
 import { render } from 'astro:content';
 import { getPosts, fmtDate, postUrl, isoDate } from '../../data/posts';
-import { categorySlug } from '../../data/categories';
+import { categorySlug, categoryImage } from '../../data/categories';
 import { SITE, abs } from '../../data/site';
 
 export async function getStaticPaths() {
@@ -15,6 +15,7 @@ const { Content } = await render(post);
 const d = post.data;
 const related = posts.filter((p) => p.id !== post.id && p.data.category === d.category).slice(0, 3);
 
+const cover = d.image ?? categoryImage(d.category);
 const ytId = d.youtube?.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/)?.[1];
 
 const article = {
@@ -43,6 +44,7 @@ const article = {
         {d.updated && <> · 고친 날 <time datetime={d.updated.toISOString()}>{fmtDate(d.updated)}</time></>}
       </p>
     </header>
+    {cover && !ytId && <img class="cover" src={cover} alt="" width="1200" height="800" loading="eager" decoding="async" />}
     {ytId && (
       <div class="video">
         <iframe src={`https://www.youtube-nocookie.com/embed/${ytId}`} title={`${d.title} 영상`} loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe>

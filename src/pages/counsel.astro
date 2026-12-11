@@ -1,9 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
 import { SITE } from '../data/site';
+import PageBanner from '../components/PageBanner.astro';
+import { PHOTOS } from '../data/photos';
 const embed = SITE.counselForm + '?embedded=true';
 ---
 <Base title="상담 신청" description="부산산재노무사 신명석 공인노무사에게 산재·임금체불·부당해고 상담을 온라인으로 신청하세요.">
+  <PageBanner src={PHOTOS.counsel} kicker="온라인 상담실" title="사정을 적어 보내 주세요" />
   <div class="read article-head">
     <p class="post-meta">온라인 상담실</p>
     <h1>상담 신청</h1>
