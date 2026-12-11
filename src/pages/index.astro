@@ -7,6 +7,7 @@ import { ALL_TOOLS, FEATURED } from '../data/calculators';
 import { getPosts } from '../data/posts';
 import { categoryImage, CATEGORIES } from '../data/categories';
 import { PHOTOS } from '../data/photos';
+import Channels from '../components/Channels.astro';
 
 const latest = (await getPosts()).slice(0, 5);
 const chatOn = Boolean(SITE.chatEndpoint) || process.env.PREVIEW === '1';
@@ -58,6 +59,8 @@ const featured = FEATURED.map((t) => ALL_TOOLS.find((x) => x.title === t)!).filt
       </div>
     </section>
   )}
+
+  <Channels />
 
   <section class="section pattern">
     <div class="wrap">

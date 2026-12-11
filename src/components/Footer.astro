@@ -1,6 +1,13 @@
 ---
 import { SITE } from '../data/site';
+import ChannelIcon from './ChannelIcon.astro';
 const year = new Date().getFullYear();
+const links = [
+  { kind: 'youtube', name: '유튜브', href: 'https://www.youtube.com/@busansanjae' },
+  { kind: 'blog', name: '네이버 블로그', href: SITE.blog },
+  { kind: 'tiktok', name: '틱톡', href: SITE.tiktok },
+  { kind: 'tistory', name: '티스토리', href: SITE.tistory },
+];
 ---
 <footer class="site-footer">
   <div class="wrap cols">
@@ -11,11 +18,10 @@ const year = new Date().getFullYear();
       <p><a href="/counsel/">상담 신청</a> · <a href="/privacy/"><strong>개인정보 처리방침</strong></a></p>
       <p>© {year} {SITE.firm}</p>
     </div>
-    <nav aria-label="바깥 채널">
-      <a href={SITE.youtube} rel="noopener" target="_blank">유튜브</a>
-      <a href={SITE.blog} rel="noopener" target="_blank">네이버 블로그</a>
-      <a href={SITE.tistory} rel="noopener" target="_blank">티스토리</a>
-      <a href={SITE.tiktok} rel="noopener" target="_blank">틱톡</a>
+    <nav class="footer-channels" aria-label="바깥 채널">
+      {links.map((l) => (
+        <a href={l.href} rel="noopener" target="_blank"><ChannelIcon kind={l.kind} size={22} /><span>{l.name}</span></a>
+      ))}
     </nav>
   </div>
 </footer>

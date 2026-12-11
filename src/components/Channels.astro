@@ -1,0 +1,30 @@
+---
+import { SITE } from '../data/site';
+import ChannelIcon from './ChannelIcon.astro';
+const channels = [
+  { kind: 'youtube', name: '유튜브', handle: '@busansanjae', desc: '산재·임금체불·공무상 재해를 영상으로 쉽게 풀어 드립니다.', cta: '구독하러 가기', href: 'https://www.youtube.com/@busansanjae' },
+  { kind: 'blog', name: '네이버 블로그', handle: 'blog.naver.com/mappack200', desc: '실제 사례와 실무 정보를 글로 꼼꼼하게 정리합니다.', cta: '블로그 보러 가기', href: SITE.blog },
+  { kind: 'tiktok', name: '틱톡', handle: '@shinnomu7', desc: '꼭 알아야 할 노동법을 짧은 영상으로 전합니다.', cta: '팔로우하러 가기', href: SITE.tiktok },
+];
+---
+<section class="section channels" aria-labelledby="channels-title">
+  <div class="wrap">
+    <div class="section-head">
+      <div><p class="eyebrow">Channels</p><h2 id="channels-title" class="title">영상과 글로도 만나 보세요</h2></div>
+    </div>
+    <ul class="channel-grid">
+      {channels.map((c) => (
+        <li class={`channel-card ch-${c.kind}`}>
+          <a href={c.href} rel="noopener" target="_blank">
+            <span class="channel-top">
+              <span class="channel-icon"><ChannelIcon kind={c.kind} size={44} /></span>
+              <span class="channel-name"><strong>{c.name}</strong><small>{c.handle}</small></span>
+            </span>
+            <span class="channel-desc">{c.desc}</span>
+            <span class="channel-cta">{c.cta} <span aria-hidden="true">→</span></span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
