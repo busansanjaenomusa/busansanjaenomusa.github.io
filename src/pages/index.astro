@@ -5,6 +5,7 @@ import ToolCard from '../components/ToolCard.astro';
 import { SITE } from '../data/site';
 import { ALL_TOOLS, FEATURED } from '../data/calculators';
 import { getPosts } from '../data/posts';
+import { categoryImage } from '../data/categories';
 
 const latest = (await getPosts()).slice(0, 5);
 const featured = FEATURED.map((t) => ALL_TOOLS.find((x) => x.title === t)!).filter(Boolean);
@@ -49,7 +50,8 @@ const featured = FEATURED.map((t) => ALL_TOOLS.find((x) => x.title === t)!).filt
     <div class="wrap">
       <div class="section-head"><h2 class="title">이런 일을 돕습니다</h2></div>
       <div class="areas">
-        <div>
+        <div class="area-card">
+          <img src={categoryImage('산재·직업병')} alt="" width="1200" height="800" loading="lazy" decoding="async" />
           <h3>산재</h3>
           <ul>
             <li>업무상 사고와 직업병 산재 신청</li>
@@ -57,7 +59,8 @@ const featured = FEATURED.map((t) => ALL_TOOLS.find((x) => x.title === t)!).filt
             <li>불승인, 낮은 장해등급에 대한 심사·재심사 청구</li>
           </ul>
         </div>
-        <div>
+        <div class="area-card">
+          <img src={categoryImage('임금체불·퇴직금')} alt="" width="1200" height="800" loading="lazy" decoding="async" />
           <h3>임금체불·퇴직금</h3>
           <ul>
             <li>밀린 월급·수당 노동청 진정</li>
@@ -65,7 +68,8 @@ const featured = FEATURED.map((t) => ALL_TOOLS.find((x) => x.title === t)!).filt
             <li>3.3% 프리랜서의 근로자성 판단</li>
           </ul>
         </div>
-        <div>
+        <div class="area-card">
+          <img src={categoryImage('공무상 재해')} alt="" width="1200" height="800" loading="lazy" decoding="async" />
           <h3>공무상 재해</h3>
           <ul>
             <li>퇴직 공무원 장해급여 청구</li>

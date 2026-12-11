@@ -27,7 +27,7 @@ const article = {
   author: { '@id': `${SITE.url}/#person` },
   publisher: { '@id': `${SITE.url}/#org` },
   mainEntityOfPage: abs(postUrl(post)),
-  image: abs(d.image ?? '/og.png'),
+  image: abs(d.image ?? '/og-default.jpg'),
   articleSection: d.category,
   inLanguage: 'ko-KR',
 };

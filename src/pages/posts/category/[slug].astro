@@ -6,15 +6,15 @@ import { CATEGORIES } from '../../../data/categories';
 import { getPosts } from '../../../data/posts';
 
 export function getStaticPaths() {
-  return CATEGORIES.map((c) => ({ params: { slug: c.slug }, props: { name: c.name } }));
+  return CATEGORIES.map((c) => ({ params: { slug: c.slug }, props: { name: c.name, image: c.image } }));
 }
 const { slug } = Astro.params;
-const { name } = Astro.props;
+const { name, image } = Astro.props;
 const posts = (await getPosts()).filter((p) => p.data.category === name);
 ---
 <Base title={`${name} 글`} description={`${name}에 관한 공인노무사 신명석의 글 모음입니다.`}>
   <div class="read article-head">
-    <h1>{name}</h1>
+    <figure class="cat-banner"><img src={image} alt="" width="1200" height="800" loading="eager" decoding="async" /><h1>{name}</h1></figure>
     <CategoryChips current={slug} />
     <PostList posts={posts} empty="이 분류에는 아직 올라온 글이 없습니다." />
   </div>
