@@ -1,0 +1,9 @@
+---
+import type { Tool } from '../data/calculators';
+interface Props { tool: Tool }
+const { tool } = Astro.props;
+---
+<a class="card" href={tool.href} {...(tool.external ? { target: '_blank', rel: 'noopener' } : {})}>
+  <h3>{tool.title}{tool.external && <span class="ext">새 창</span>}</h3>
+  <p>{tool.desc}</p>
+</a>

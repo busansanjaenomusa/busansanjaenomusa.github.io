@@ -1,0 +1,21 @@
+---
+import { SITE } from '../data/site';
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="wrap cols">
+    <div>
+      <p><strong>{SITE.firm}</strong> · 공인노무사 신명석</p>
+      <p>{SITE.address} {SITE.addressDetail}</p>
+      <p>전화 <a href={SITE.telHref}>{SITE.tel}</a> · 메일 <a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+      <p>© {year} {SITE.firm}</p>
+    </div>
+    <nav aria-label="바깥 채널">
+      <a href={SITE.youtube} rel="noopener" target="_blank">유튜브</a>
+      <a href={SITE.blog} rel="noopener" target="_blank">네이버 블로그</a>
+      <a href={SITE.tistory} rel="noopener" target="_blank">티스토리</a>
+      <a href={SITE.tiktok} rel="noopener" target="_blank">틱톡</a>
+      <a href={SITE.kakao} rel="noopener" target="_blank">카카오톡 상담</a>
+    </nav>
+  </div>
+</footer>

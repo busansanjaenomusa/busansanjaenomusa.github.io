@@ -1,0 +1,70 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { render } from 'astro:content';
+import { getPosts, fmtDate, postUrl, isoDate } from '../../data/posts';
+import { categorySlug } from '../../data/categories';
+import { SITE, abs } from '../../data/site';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post, posts } }));
+}
+const { post, posts } = Astro.props;
+const { Content } = await render(post);
+const d = post.data;
+const related = posts.filter((p) => p.id !== post.id && p.data.category === d.category).slice(0, 3);
+
+const ytId = d.youtube?.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/)?.[1];
+
+const article = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: d.title,
+  description: d.summary,
+  datePublished: isoDate(d.date),
+  dateModified: isoDate(d.updated ?? d.date),
+  author: { '@id': `${SITE.url}/#person` },
+  publisher: { '@id': `${SITE.url}/#org` },
+  mainEntityOfPage: abs(postUrl(post)),
+  image: abs(d.image ?? '/og.png'),
+  articleSection: d.category,
+  inLanguage: 'ko-KR',
+};
+---
+<Base title={d.title} description={d.summary} image={d.image} type="article" jsonld={[article]} noindex={d.draft}>
+  <article class="read">
+    <header class="article-head">
+      <span class="post-meta"><a href={`/posts/category/${categorySlug(d.category)}/`}>{d.category}</a></span>
+      <h1>{d.title}</h1>
+      <p class="summary">{d.summary}</p>
+      <p class="post-meta">
+        공인노무사 신명석 · <time datetime={d.date.toISOString()}>{fmtDate(d.date)}</time>
+        {d.updated && <> · 고친 날 <time datetime={d.updated.toISOString()}>{fmtDate(d.updated)}</time></>}
+      </p>
+    </header>
+    {ytId && (
+      <div class="video">
+        <iframe src={`https://www.youtube-nocookie.com/embed/${ytId}`} title={`${d.title} 영상`} loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+      </div>
+    )}
+    <div class="prose"><Content /></div>
+    <aside class="author" aria-label="글쓴이">
+      <div class="mark" aria-hidden="true">신</div>
+      <div>
+        <p><strong>공인노무사 신명석</strong> · {SITE.firm}<br />산재·직업병·공무상 재해, 임금체불·퇴직금·부당해고 상담</p>
+        <div class="actions">
+          <a class="btn primary" href={SITE.telHref}>전화 상담 {SITE.tel}</a>
+          <a class="btn" href={SITE.kakao} rel="noopener" target="_blank">카카오톡 상담</a>
+        </div>
+      </div>
+    </aside>
+    <p class="notice">이 글은 일반적인 안내입니다. 실제 사건은 사실관계와 서류에 따라 결과가 달라질 수 있으니, 결정 전에 상담을 받아 보시길 권합니다.</p>
+    {related.length > 0 && (
+      <section class="section">
+        <h2 class="title">같은 분류의 글</h2>
+        <PostList posts={related} />
+      </section>
+    )}
+  </article>
+</Base>

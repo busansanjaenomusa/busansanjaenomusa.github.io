@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../data/site';
+---
+<Base title="소개" description="20년 경력 공인노무사 신명석(대신노무법인 송정, 부산)을 소개합니다.">
+  <div class="read article-head">
+    <p class="post-meta">20년 경력 공인노무사</p>
+    <h1>공인노무사 신명석</h1>
+    <p class="summary">{SITE.firm} (부산)</p>
+    <div class="prose">
+      <p>어려운 법 이야기도 쉬운 말로, 사실과 서류부터 차근차근 확인해 드리는 것을 원칙으로 하고 있습니다.</p>
+      <p>상담하다 보면 "혼자 해 보려다 도저히 안 되겠더라"는 말씀을 가장 많이 듣습니다. 소견서 한 장, 계약서 문구 하나가 결과를 바꾸는 일이 많기 때문입니다.</p>
+      <h2>주로 하는 일</h2>
+      <ul>
+        <li>산재보상: 업무상 사고·직업병 신청, 장해급여, 심사·재심사</li>
+        <li>임금체불·퇴직금: 노동청 진정, 퇴직금 청구, 근로자성 판단</li>
+        <li>공무상 재해: 퇴직 공무원 장해급여 청구와 금액 검산</li>
+      </ul>
+      <h2>함께 하는 일</h2>
+      <ul>
+        <li>유튜브 '부산산재노무사' 채널 운영</li>
+        <li>무료 계산기와 서식을 만들어 공개</li>
+      </ul>
+      <h2>찾아오시는 길</h2>
+      <p>{SITE.address}<br />{SITE.addressDetail}<br /><a href={SITE.map} rel="noopener" target="_blank">지도 보기</a></p>
+      <p>전화 <a href={SITE.telHref}>{SITE.tel}</a> · <a href={SITE.kakao} rel="noopener" target="_blank">카카오톡 오픈채팅</a></p>
+    </div>
+  </div>
+</Base>

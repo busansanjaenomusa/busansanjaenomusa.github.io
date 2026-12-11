@@ -1,0 +1,23 @@
+---
+import { SITE } from '../data/site';
+const path = Astro.url.pathname;
+const is = (p: string) => (p === '/' ? path === '/' : path.startsWith(p));
+const links = [
+  { href: '/posts/', label: '글' },
+  { href: '/calculators/', label: '계산기·서식' },
+  { href: '/about/', label: '소개' },
+];
+---
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/">
+      <strong>{SITE.shortName}</strong>
+      <span>공인노무사 신명석 · {SITE.firm}</span>
+    </a>
+    <nav class="nav" aria-label="주 메뉴">
+      {links.map((l) => <a href={l.href} aria-current={is(l.href) ? 'page' : undefined}>{l.label}</a>)}
+      <a class="cta" href="/#contact">상담하기</a>
+    </nav>
+  </div>
+</header>

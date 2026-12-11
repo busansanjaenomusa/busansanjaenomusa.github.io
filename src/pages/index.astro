@@ -1,0 +1,104 @@
+---
+import Base from '../layouts/Base.astro';
+import PostList from '../components/PostList.astro';
+import ToolCard from '../components/ToolCard.astro';
+import { SITE } from '../data/site';
+import { ALL_TOOLS, FEATURED } from '../data/calculators';
+import { getPosts } from '../data/posts';
+
+const latest = (await getPosts()).slice(0, 5);
+const featured = FEATURED.map((t) => ALL_TOOLS.find((x) => x.title === t)!).filter(Boolean);
+---
+<Base>
+  <section class="hero">
+    <div class="wrap">
+      <h1>산재와 임금 문제, 서류부터 차근차근 같이 봅니다.</h1>
+      <p class="lead">부산 공인노무사 신명석입니다. 산재·직업병, 공무상 재해, 임금체불·퇴직금 상담은 무료로 해 드립니다.</p>
+      <div class="actions">
+        <a class="btn primary" href={SITE.telHref}>전화 상담 {SITE.tel}</a>
+        <a class="btn" href={SITE.kakao} rel="noopener" target="_blank">카카오톡 상담</a>
+        <a class="btn" href="/calculators/">무료 계산기 보기</a>
+      </div>
+      <p class="meta">{SITE.firm} · {SITE.address}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 class="title">자주 쓰는 계산기</h2>
+        <a class="more" href="/calculators/">전체 {ALL_TOOLS.length}개 보기</a>
+      </div>
+      <div class="grid">
+        {featured.map((t) => <ToolCard tool={t} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 class="title">최근 글</h2>
+        <a class="more" href="/posts/">전체 글 보기</a>
+      </div>
+      <PostList posts={latest} empty="곧 첫 글이 올라옵니다." />
+    </div>
+  </section>
+
+  <section class="section" id="areas">
+    <div class="wrap">
+      <div class="section-head"><h2 class="title">이런 일을 돕습니다</h2></div>
+      <div class="areas">
+        <div>
+          <h3>산재</h3>
+          <ul>
+            <li>업무상 사고와 직업병 산재 신청</li>
+            <li>휴업급여·장해급여 청구와 금액 검산</li>
+            <li>불승인, 낮은 장해등급에 대한 심사·재심사 청구</li>
+          </ul>
+        </div>
+        <div>
+          <h3>임금체불·퇴직금</h3>
+          <ul>
+            <li>밀린 월급·수당 노동청 진정</li>
+            <li>퇴직금 청구</li>
+            <li>3.3% 프리랜서의 근로자성 판단</li>
+          </ul>
+        </div>
+        <div>
+          <h3>공무상 재해</h3>
+          <ul>
+            <li>퇴직 공무원 장해급여 청구</li>
+            <li>장해진단서(소견서)와 장해등급 준비</li>
+            <li>공단 결정 금액 검산</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="contact">
+    <div class="wrap contact">
+      <div>
+        <h2 class="title">상담은 무료입니다</h2>
+        <p class="muted">상담 전에 챙겨 두시면 좋은 것</p>
+        <ul>
+          <li>근로계약서, 급여명세서, 통장 입금 내역</li>
+          <li>출퇴근 기록, 업무 지시 문자·메신저</li>
+          <li>진단서, 진료기록, 영상자료(MRI 등)</li>
+          <li>공단·노동청에서 받은 통지서</li>
+        </ul>
+        <p class="muted">없는 서류가 있어도 괜찮습니다. 상담하면서 무엇을 어디서 받으면 되는지 함께 정리해 드립니다.</p>
+      </div>
+      <div class="box">
+        <p><strong>{SITE.firm}</strong></p>
+        <p class="muted">{SITE.address}<br />{SITE.addressDetail}</p>
+        <div class="actions">
+          <a class="btn primary" href={SITE.telHref}>전화 {SITE.tel}</a>
+          <a class="btn" href={SITE.kakao} rel="noopener" target="_blank">카카오톡 오픈채팅</a>
+          <a class="btn" href={SITE.map} rel="noopener" target="_blank">지도 보기</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
