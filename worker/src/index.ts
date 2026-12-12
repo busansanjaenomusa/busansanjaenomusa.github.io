@@ -35,7 +35,7 @@ async function dailyKey(ip: string): Promise<string> {
 // 질문 5번째·10번째·15번째…(5의 배수)에만 답변 끝에 붙이는 상담 안내입니다.
 const COUNSEL_EVERY = 5;
 const COUNSEL_FOOTER =
-  "상담 문의는 전화 051-832-7227 또는 상담 신청 페이지(/counsel/)를 이용해 주세요. 사건 내용을 간단히 알려 주시면 어떤 부분을 도와드릴 수 있는지 안내해 드리겠습니다.";
+  "노무사의 답변이 필요하시면 아래 '노무사에게 상담 신청 남기기' 버튼으로 간단한 상황과 연락처를 남겨 주세요. 노무사에게 바로 전달되어 연락드립니다. 급하시면 전화 051-832-7227로 연락해 주세요.";
 const COUNSEL_HINT =
   "이 질문은 제가 답하기 어렵습니다. 상담 신청(/counsel/)이나 전화 051-832-7227로 문의해 주세요.";
 
@@ -77,6 +77,96 @@ function validate(input: unknown): Turn[] | string {
   return turns;
 }
 
+// ── 상담 신청(챗봇 창 안의 신청서) ─────────────────────────────
+// 홈페이지 /counsel/ 페이지의 Google 설문지와 같은 설문지로 보냅니다(새 주소·새 계정 없음).
+// 신청 내용은 이 서버에 저장하지 않고 설문지로 바로 넘깁니다.
+const COUNSEL_FORM_POST =
+  "https://docs.google.com/forms/d/e/1FAIpQLSeNWCvBmsJE7Ca7977fDL_7joY3UBAvwyQxhinpvDDERxwnxA/formResponse";
+const COUNSEL_FIELDS = ["산재·직업병", "공무상 재해", "임금체불·퇴직금", "부당해고·괴롭힘", "4대보험·휴가", "사업주 실무", "기타"];
+const COUNSEL_METHODS = ["이메일", "전화"];
+const CONSENT_REQUIRED = "위 내용을 확인하였으며 개인정보 수집·이용에 동의합니다.";
+const CONSENT_HEALTH = "산재·질병 상담에 필요한 건강 관련 정보 처리에 동의합니다.";
+const CONSENT_CASE = "이름·연락처·사업장명을 제거한 익명 상담 사례 활용에 동의합니다.";
+const COUNSEL_DAILY_MAX = 3; // 같은 접속자 하루 신청 수
+
+async function counselKey(ip: string): Promise<string> {
+  const day = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`busansanjae-counsel:${day}:${ip}`));
+  const hex = [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  return `c:${day}:${hex.slice(0, 32)}`;
+}
+
+function str(v: unknown, max: number): string {
+  return typeof v === "string" ? v.trim().slice(0, max) : "";
+}
+
+async function handleCounsel(body: unknown, request: Request, env: Env, headers: Record<string, string>) {
+  const b = (body && typeof body === "object" ? body : {}) as Record<string, unknown>;
+  if (str(b.website, 200)) return json({ ok: true }, 200, headers); // 자동 입력 프로그램 걸러내기
+  const name = str(b.name, 40);
+  const contact = str(b.contact, 100);
+  const field = str(b.field, 30);
+  const region = str(b.region, 60);
+  const content = str(b.content, 2000);
+  const method = str(b.method, 10);
+  const time = str(b.time, 60);
+  if (!name || !contact || !content) return json({ error: "이름, 연락처, 상담 내용을 적어 주세요." }, 400, headers);
+  if (!COUNSEL_FIELDS.includes(field)) return json({ error: "상담 분야를 골라 주세요." }, 400, headers);
+  if (!COUNSEL_METHODS.includes(method)) return json({ error: "희망 연락 방법을 골라 주세요." }, 400, headers);
+  if (b.consent !== true) return json({ error: "개인정보 수집·이용 동의(필수)에 체크해 주세요." }, 400, headers);
+
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  let key = "";
+  let used = 0;
+  try {
+    key = await counselKey(ip);
+    used = Number((await env.DAILY.get(key)) || 0);
+  } catch {
+    console.error("counsel_kv_read_error");
+  }
+  if (used >= COUNSEL_DAILY_MAX) {
+    return json({ error: "오늘은 상담 신청을 이미 여러 번 남기셨습니다. 급하시면 전화 051-832-7227로 연락해 주세요." }, 429, headers);
+  }
+
+  const text = [content, time ? `[연락 가능 시간] ${time}` : "", "[홈페이지 AI 상담 창에서 접수]"].filter(Boolean).join("\n\n");
+  const form = new URLSearchParams();
+  form.set("entry.554916552", name);
+  form.set("entry.1195509886", contact);
+  form.set("entry.1374544007", field);
+  if (region) form.set("entry.1332241637", region);
+  form.set("entry.1172420266", text);
+  form.set("entry.2144504187", method);
+  form.append("entry.1234322635", CONSENT_REQUIRED);
+  if (b.consentHealth === true) form.append("entry.268748661", CONSENT_HEALTH);
+  if (b.consentCase === true) form.append("entry.1308734348", CONSENT_CASE);
+  form.set("fvv", "1");
+  form.set("pageHistory", "0");
+
+  try {
+    const res = await fetch(COUNSEL_FORM_POST, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: form.toString(),
+      redirect: "manual",
+    });
+    if (res.status >= 400) {
+      console.error("counsel_form_error", res.status); // 신청 내용은 기록하지 않습니다.
+      return json({ error: "신청서를 보내지 못했습니다. 전화 051-832-7227이나 상담 신청 페이지(/counsel/)를 이용해 주세요." }, 502, headers);
+    }
+  } catch {
+    console.error("counsel_fetch_error");
+    return json({ error: "신청서를 보내지 못했습니다. 전화 051-832-7227이나 상담 신청 페이지(/counsel/)를 이용해 주세요." }, 502, headers);
+  }
+  if (key) {
+    try {
+      await env.DAILY.put(key, String(used + 1), { expirationTtl: 2 * 24 * 3600 });
+    } catch {
+      console.error("counsel_kv_write_error");
+    }
+  }
+  return json({ ok: true }, 200, headers);
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const origin = request.headers.get("Origin");
@@ -91,6 +181,9 @@ export default {
       body = await request.json();
     } catch {
       return json({ error: "잘못된 요청입니다." }, 400, headers);
+    }
+    if (new URL(request.url).pathname.replace(/\/+$/, "").endsWith("/counsel")) {
+      return handleCounsel(body, request, env, headers);
     }
     const turns = validate(body);
     if (typeof turns === "string") return json({ error: turns }, 400, headers);

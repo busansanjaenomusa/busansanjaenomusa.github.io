@@ -20,14 +20,51 @@ const show = Boolean(endpoint) || demo;
       </header>
       <p class="chat-trust"><strong>미국 Anthropic사의 AI ‘Claude’</strong> 기반 · 20년 경력 노무사가 산재·임금체불 system prompting(시스템 프롬프팅)을 하고 법령·고용노동부 공식 기준 자료를 정리했습니다.</p>
       <ol class="chat-log" aria-live="polite">
-        <li class="bot">안녕하세요. 산재, 임금체불·퇴직금, 부당해고에 대해 궁금한 점을 짧게 물어보세요. 사건 검토는 <a href="/counsel/">상담 신청</a>이나 전화로 도와 드립니다.</li>
+        <li class="bot">안녕하세요. 산재, 임금체불·퇴직금, 부당해고에 대해 궁금한 점을 짧게 물어보세요. 노무사의 답변이 필요하시면 아래 <strong>‘노무사에게 상담 신청 남기기’</strong> 버튼으로 신청을 남겨 주세요.</li>
       </ol>
+      <div class="cr-bar">
+        <button type="button" class="cr-open">📝 노무사에게 상담 신청 남기기</button>
+      </div>
+      <form class="cr-form" hidden>
+        <p class="cr-lead"><strong>노무사에게 상담 신청</strong> 남겨 주신 내용은 노무사에게 바로 전달되며, 고르신 방법으로 연락드립니다. <b>근로자 상담은 무료</b>입니다.</p>
+        <p class="cr-warn">※ 주민등록번호, 계좌번호, 사업장 상세주소는 적지 마세요.</p>
+        <label>이름 (별칭 가능) <em>필수</em><input name="name" maxlength="40" required autocomplete="name" /></label>
+        <label>연락받을 이메일 또는 전화번호 <em>필수</em><input name="contact" maxlength="100" required /></label>
+        <label>상담 분야 <em>필수</em>
+          <select name="field" required>
+            <option value="">골라 주세요</option>
+            <option>산재·직업병</option><option>공무상 재해</option><option>임금체불·퇴직금</option>
+            <option>부당해고·괴롭힘</option><option>4대보험·휴가</option><option>사업주 실무</option><option>기타</option>
+          </select>
+        </label>
+        <label>사업장 지역 <span>선택</span><input name="region" maxlength="60" placeholder="예: 부산 사상구" /></label>
+        <label>간단한 상황 <em>필수</em><textarea name="content" rows="5" maxlength="2000" minlength="10" required placeholder="언제, 어떤 일이 있었는지 간단히 적어 주세요."></textarea></label>
+        <label>연락 가능한 시간 <span>선택</span><input name="time" maxlength="60" placeholder="예: 평일 오후 2시 이후" /></label>
+        <fieldset class="cr-method"><legend>희망 연락 방법 <em>필수</em></legend>
+          <label><input type="radio" name="method" value="전화" required /> 전화</label>
+          <label><input type="radio" name="method" value="이메일" /> 이메일</label>
+        </fieldset>
+        <div class="cr-consent">
+          <label><input type="checkbox" name="consent" value="1" required /> <b>[필수]</b> 개인정보 수집·이용에 동의합니다.</label>
+          <p>수집·이용 목적: 상담 접수 및 회신 · 수집 항목: 이름(별칭), 연락처(이메일 또는 전화번호), 상담 분야·지역·내용 · 보유 기간: 상담 완료 후 1년 · 동의하지 않을 수 있으나, 그 경우 상담 신청이 되지 않습니다.</p>
+          <label><input type="checkbox" name="consentHealth" value="1" /> [선택] 산재·질병 상담에 필요한 건강 관련 정보 처리에 동의합니다.</label>
+          <p>산재·질병 상담에 필요한 건강 정보에 한해 위와 같은 목적·기간으로 처리합니다. 동의하지 않아도 일반 상담 신청은 됩니다.</p>
+          <label><input type="checkbox" name="consentCase" value="1" /> [선택] 이름·연락처·사업장명을 지운 익명 상담 사례 활용에 동의합니다.</label>
+        </div>
+        <input class="cr-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <p class="cr-msg" role="status"></p>
+        <div class="cr-actions">
+          <button type="button" class="cr-cancel">대화로 돌아가기</button>
+          <button type="submit" class="cr-send">신청 보내기</button>
+        </div>
+        <p class="cr-foot"><a href="/privacy/">개인정보 처리방침</a> · 신청 내용은 상담 신청서(Google 설문지)로 전달됩니다.</p>
+      </form>
       <form class="chat-form">
         <label class="sr" for="chat-input">질문</label>
         <textarea id="chat-input" rows="2" maxlength="800" placeholder="예: 출퇴근길 사고도 산재가 되나요?" required></textarea>
         <button type="submit" aria-label="보내기">보내기</button>
       </form>
-      <p class="chat-note"><strong class="chat-safe">🔒 이 홈페이지는 상담 대화 내용을 저장하지 않습니다.</strong> AI 일반 안내이며 법률 자문이 아닙니다. 이름·연락처·병명 같은 개인정보는 쓰지 마세요. <a href="/privacy/">개인정보 처리방침</a></p>
+      <p class="chat-note"><strong class="chat-safe">🔒 이 홈페이지는 상담 대화 내용을 저장하지 않습니다.</strong> AI 일반 안내이며 법률 자문이 아닙니다. 대화창에는 이름·연락처·병명 같은 개인정보를 쓰지 마시고, 연락처는 상담 신청서에만 적어 주세요. <a href="/privacy/">개인정보 처리방침</a></p>
     </section>
   </div>
 )}
@@ -69,6 +106,62 @@ const show = Boolean(endpoint) || demo;
       toggle(true);
       const q = t.dataset.q;
       if (q && !send.disabled) { input.value = q; form.requestSubmit(); }
+    });
+
+    // 상담 신청서: 채팅 대화(AI)와 따로, 방문자가 직접 적어 노무사에게 보냅니다.
+    const crBar = root.querySelector<HTMLElement>('.cr-bar')!;
+    const crOpen = root.querySelector<HTMLButtonElement>('.cr-open')!;
+    const cr = root.querySelector<HTMLFormElement>('.cr-form')!;
+    const crCancel = cr.querySelector<HTMLButtonElement>('.cr-cancel')!;
+    const crSend = cr.querySelector<HTMLButtonElement>('.cr-send')!;
+    const crMsg = cr.querySelector<HTMLElement>('.cr-msg')!;
+    const note = root.querySelector<HTMLElement>('.chat-note')!;
+    const showCr = (on: boolean) => {
+      cr.hidden = !on;
+      log.hidden = on;
+      form.hidden = on;
+      crBar.hidden = on;
+      note.hidden = on;
+      if (on) { crMsg.textContent = ''; cr.querySelector<HTMLInputElement>('input[name="name"]')!.focus(); }
+      else crOpen.focus();
+    };
+    crOpen.addEventListener('click', () => showCr(true));
+    crCancel.addEventListener('click', () => showCr(false));
+    cr.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(cr);
+      const v = (k: string) => String(fd.get(k) ?? '').trim();
+      const body = {
+        name: v('name'), contact: v('contact'), field: v('field'), region: v('region'),
+        content: v('content'), time: v('time'), method: v('method'),
+        consent: fd.get('consent') === '1', consentHealth: fd.get('consentHealth') === '1',
+        consentCase: fd.get('consentCase') === '1', website: v('website'),
+      };
+      crSend.disabled = true;
+      crMsg.classList.remove('bad');
+      crMsg.textContent = '보내는 중입니다…';
+      try {
+        if (demo) {
+          await new Promise((r) => setTimeout(r, 600));
+        } else {
+          const res = await fetch(new URL('/counsel', endpoint).href, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.ok) throw new Error(data.error || '');
+        }
+        const how = body.method === '전화' ? '전화로' : '이메일로';
+        cr.reset();
+        showCr(false);
+        add('bot', `상담 신청이 노무사에게 전달되었습니다. 남겨 주신 연락처로 ${how} 연락드리겠습니다. 급하시면 전화 051-832-7227로 연락해 주세요.`);
+      } catch (err) {
+        crMsg.classList.add('bad');
+        crMsg.textContent = (err instanceof Error && err.message) || '신청서를 보내지 못했습니다. 전화 051-832-7227로 연락해 주세요.';
+      } finally {
+        crSend.disabled = false;
+      }
     });
 
     let asked = 0;
@@ -329,7 +422,7 @@ const show = Boolean(endpoint) || demo;
   .chat-log :global(.md th) { background: rgb(200 162 74 / 0.16); font-weight: 700; white-space: nowrap; }
   @media (prefers-color-scheme: dark) { .chat-log :global(.md strong) { color: #e9d9ae; } }
 
-  .chat-form { display: flex; gap: 8px; padding: 12px var(--gutter); background: var(--c-paper); border-top: 1px solid var(--c-line); }
+  .chat-form { display: flex; gap: 8px; padding: 8px var(--gutter) 12px; background: var(--c-paper); }
   .chat-form textarea { flex: 1; resize: none; font: inherit; padding: 10px 14px; border-radius: 14px; color: var(--c-ink);
     background: var(--c-bot); border: 1px solid var(--c-line); outline: none; }
   .chat-form textarea:focus { border-color: var(--c-gold); box-shadow: 0 0 0 3px rgb(200 162 74 / 0.25); }
@@ -343,5 +436,43 @@ const show = Boolean(endpoint) || demo;
   .chat-safe { display: block; color: var(--c-deep2); font-weight: 700; font-size: 12px; margin-bottom: 2px; }
   @media (prefers-color-scheme: dark) { .chat-safe { color: #e9d9ae; } }
   @media (prefers-reduced-motion: reduce) { .chat-open { transition: none; } .chat-open:hover { transform: none; } }
+  .cr-bar { display: flex; justify-content: center; padding: 8px var(--gutter) 0; background: var(--c-paper); border-top: 1px solid var(--c-line); }
+  .cr-bar[hidden] { display: none; }
+  .cr-open { border: 1px solid var(--c-gold); background: rgb(200 162 74 / 0.12); color: var(--c-deep); font: inherit; font-weight: 700;
+    font-size: 14.5px; padding: 8px 18px; border-radius: 999px; cursor: pointer; }
+  .cr-open:hover { background: rgb(200 162 74 / 0.24); }
+  @media (prefers-color-scheme: dark) { .cr-open { color: #f3e6bf; } }
+  .cr-form { flex: 1; overflow-y: auto; padding: 18px var(--gutter) 20px; display: flex; flex-direction: column; gap: 12px; font-size: 15px; }
+  .cr-form[hidden] { display: none; }
+  .cr-form p { margin: 0; }
+  .cr-lead { line-height: 1.6; }
+  .cr-lead strong { display: block; font-size: 17px; color: var(--c-deep2); margin-bottom: 2px; }
+  @media (prefers-color-scheme: dark) { .cr-lead strong { color: #e9d9ae; } }
+  .cr-warn { font-size: 13px; color: #b4432f; font-weight: 600; }
+  .cr-form > label, .cr-method legend { display: flex; flex-direction: column; gap: 5px; font-weight: 600; }
+  .cr-form em, .cr-form label > span { font-style: normal; font-weight: 500; font-size: 12px; color: #9a7a2c; margin-left: 4px; }
+  .cr-form label > span { color: #7b847f; }
+  .cr-form input:not([type]), .cr-form select, .cr-form textarea { font: inherit; font-weight: 400; color: var(--c-ink); background: var(--c-bot);
+    border: 1px solid var(--c-line); border-radius: 10px; padding: 9px 12px; }
+  .cr-form textarea { resize: vertical; }
+  .cr-form input:focus, .cr-form select:focus, .cr-form textarea:focus { outline: none; border-color: var(--c-gold); box-shadow: 0 0 0 3px rgb(200 162 74 / 0.25); }
+  .cr-method { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; }
+  .cr-method legend { width: 100%; margin-bottom: 4px; }
+  .cr-method label { display: inline-flex; gap: 6px; align-items: center; font-weight: 500; }
+  .cr-consent { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border: 1px solid var(--c-line); border-radius: 12px; background: rgb(200 162 74 / 0.06); }
+  .cr-consent label { display: flex; gap: 8px; align-items: flex-start; font-weight: 600; font-size: 14px; line-height: 1.5; }
+  .cr-consent input { margin-top: 4px; flex: none; }
+  .cr-consent p { font-size: 12px; line-height: 1.5; color: #7b847f; margin: 0 0 6px 24px; }
+  .cr-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+  .cr-msg { font-size: 14px; min-height: 1em; color: var(--c-deep2); }
+  .cr-msg.bad { color: #b4432f; }
+  .cr-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+  .cr-actions button { font: inherit; font-weight: 700; border-radius: 12px; padding: 10px 18px; cursor: pointer; }
+  .cr-cancel { border: 1px solid var(--c-line); background: transparent; color: var(--c-ink); }
+  .cr-send { border: 0; color: #fff; background: linear-gradient(135deg, var(--c-deep2), var(--c-deep)); }
+  .cr-send:disabled { opacity: 0.6; cursor: wait; }
+  .cr-foot { font-size: 12px; color: #7b847f; text-align: center; }
+  .cr-foot a { color: inherit; }
+  .chat-log[hidden], .chat-form[hidden], .chat-note[hidden] { display: none; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 </style>
