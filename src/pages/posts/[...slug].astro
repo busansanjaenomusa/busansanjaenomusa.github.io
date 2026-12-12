@@ -1,9 +1,11 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PostList from '../../components/PostList.astro';
+import ToolCard from '../../components/ToolCard.astro';
 import { render } from 'astro:content';
 import { getPosts, fmtDate, postUrl, isoDate } from '../../data/posts';
 import { categorySlug } from '../../data/categories';
+import { toolsForCategory } from '../../data/calculators';
 import { postImage } from '../../data/postImages';
 import { SITE, abs } from '../../data/site';
 
@@ -15,6 +17,7 @@ const { post, posts } = Astro.props;
 const { Content } = await render(post);
 const d = post.data;
 const related = posts.filter((p) => p.id !== post.id && p.data.category === d.category).slice(0, 3);
+const relatedTools = toolsForCategory(d.category);
 
 const cover = await postImage(post);
 const ytId = d.youtube?.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/)?.[1];
@@ -33,8 +36,18 @@ const article = {
   articleSection: d.category,
   inLanguage: 'ko-KR',
 };
+const breadcrumb = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: '홈', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: '글', item: `${SITE.url}/posts/` },
+    { '@type': 'ListItem', position: 3, name: d.category, item: `${SITE.url}/posts/category/${categorySlug(d.category)}/` },
+    { '@type': 'ListItem', position: 4, name: d.title, item: abs(postUrl(post)) },
+  ],
+};
 ---
-<Base title={d.title} description={d.summary} image={cover} type="article" jsonld={[article]} noindex={d.draft}>
+<Base title={d.title} description={d.summary} image={cover} type="article" jsonld={[article, breadcrumb]} noindex={d.draft}>
   <article class="read">
     <header class="article-head">
       <span class="post-meta"><a href={`/posts/category/${categorySlug(d.category)}/`} data-pagefind-filter="분류">{d.category}</a></span>
@@ -63,6 +76,15 @@ const article = {
       </div>
     </aside>
     <p class="notice">이 글은 일반적인 안내입니다. 실제 사건은 사실관계와 서류에 따라 결과가 달라질 수 있으니, 결정 전에 상담을 받아 보시길 권합니다.</p>
+    {relatedTools.length > 0 && (
+      <section class="section">
+        <div class="section-head">
+          <h2 class="title">함께 쓰면 좋은 무료 계산기·서식</h2>
+          <a class="more" href="/calculators/">전체 보기 →</a>
+        </div>
+        <div class="grid">{relatedTools.map((t) => <ToolCard tool={t} />)}</div>
+      </section>
+    )}
     {related.length > 0 && (
       <section class="section">
         <h2 class="title">같은 분류의 글</h2>

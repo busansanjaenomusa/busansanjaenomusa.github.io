@@ -51,3 +51,21 @@ export const TOOL_GROUPS: ToolGroup[] = [
 export const FEATURED = ['산재 보상금 계산기', '월급 실수령액 계산기', '연차 계산기', '건설일용직 퇴직금 계산기', '산재 유족급여·장례비 계산기', '고용형태별 근로계약서 양식 27종'];
 
 export const ALL_TOOLS = TOOL_GROUPS.flatMap((g) => g.items);
+
+// 글 카테고리별 하단에 자동 노출할 관련 무료 계산기·서식 (2열 그리드 맞춤)
+const CATEGORY_TOOL_TITLES: Record<string, string[]> = {
+  '산재·직업병': ['산재 보상금 계산기', '산재 유족급여·장례비 계산기'],
+  '공무상 재해': ['공무원 장해급여 계산기', '공무원 연금·유족승계 시뮬레이터'],
+  '임금체불·퇴직금': ['포괄임금 월급 진단 계산기', '건설일용직 퇴직금 계산기', '월급 실수령액 계산기', '교대근무 월급계산기'],
+  '부당해고·괴롭힘': ['상시근로자수 산정기', '사유별 사직서 양식 8종'],
+  '4대보험·연차휴가': ['연차 계산기', '연차수당 계산기', '모성보호 플래너', '지역가입자 건강보험료 계산기'],
+  '사업주 실무': ['고용형태별 근로계약서 양식 27종', '상시근로자수 산정기'],
+  '상담 사례': ['산재 보상금 계산기', '연차 계산기'],
+};
+
+export function toolsForCategory(category: string): Tool[] {
+  const titles = CATEGORY_TOOL_TITLES[category] ?? ['산재 보상금 계산기', '월급 실수령액 계산기'];
+  return titles
+    .map((title) => ALL_TOOLS.find((t) => t.title === title))
+    .filter((t): t is Tool => Boolean(t));
+}
