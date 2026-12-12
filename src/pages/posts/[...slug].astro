@@ -3,7 +3,8 @@ import Base from '../../layouts/Base.astro';
 import PostList from '../../components/PostList.astro';
 import { render } from 'astro:content';
 import { getPosts, fmtDate, postUrl, isoDate } from '../../data/posts';
-import { categorySlug, categoryImage } from '../../data/categories';
+import { categorySlug } from '../../data/categories';
+import { postImage } from '../../data/postImages';
 import { SITE, abs } from '../../data/site';
 
 export async function getStaticPaths() {
@@ -15,7 +16,7 @@ const { Content } = await render(post);
 const d = post.data;
 const related = posts.filter((p) => p.id !== post.id && p.data.category === d.category).slice(0, 3);
 
-const cover = d.image ?? categoryImage(d.category);
+const cover = await postImage(post);
 const ytId = d.youtube?.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/)?.[1];
 
 const article = {
@@ -28,12 +29,12 @@ const article = {
   author: { '@id': `${SITE.url}/#person` },
   publisher: { '@id': `${SITE.url}/#org` },
   mainEntityOfPage: abs(postUrl(post)),
-  image: abs(d.image ?? '/og-default.jpg'),
+  image: abs(cover ?? '/og-default.jpg'),
   articleSection: d.category,
   inLanguage: 'ko-KR',
 };
 ---
-<Base title={d.title} description={d.summary} image={d.image} type="article" jsonld={[article]} noindex={d.draft}>
+<Base title={d.title} description={d.summary} image={cover} type="article" jsonld={[article]} noindex={d.draft}>
   <article class="read">
     <header class="article-head">
       <span class="post-meta"><a href={`/posts/category/${categorySlug(d.category)}/`} data-pagefind-filter="분류">{d.category}</a></span>

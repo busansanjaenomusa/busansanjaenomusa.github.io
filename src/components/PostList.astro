@@ -1,15 +1,16 @@
 ---
 import { postUrl, fmtDate, type Post } from '../data/posts';
-import { categoryImage } from '../data/categories';
+import { postImageMap } from '../data/postImages';
 interface Props { posts: Post[]; empty?: string }
 const { posts, empty = '아직 올라온 글이 없습니다.' } = Astro.props;
+const images = await postImageMap();
 ---
 {posts.length === 0 ? (
   <p class="empty">{empty}</p>
 ) : (
   <ul class="post-list">
     {posts.map((p) => {
-      const thumb = p.data.image ?? categoryImage(p.data.category);
+      const thumb = p.data.image ?? images.get(p.id);
       return (
         <li>
           <a href={postUrl(p)}>
