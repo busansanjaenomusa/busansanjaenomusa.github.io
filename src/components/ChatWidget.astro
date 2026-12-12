@@ -98,21 +98,93 @@ const show = Boolean(endpoint) || demo;
       return li;
     };
 
+    // 답변의 간단한 마크다운(굵게, 번호·점 목록, 표)을 화면 요소로 바꿉니다.
+    // innerHTML을 쓰지 않고 textContent로만 글을 넣으므로 답변 속 HTML은 그대로 글자로 보입니다.
+    const inline = (parent: HTMLElement, text: string) => {
+      const parts = text.split(/\*\*(.+?)\*\*/g);
+      parts.forEach((part, i) => {
+        if (!part) return;
+        if (i % 2 === 1) { const b = document.createElement('strong'); b.textContent = part; parent.append(b); }
+        else parent.append(part.replace(/\*\*/g, ''));
+      });
+    };
+    const cells = (line: string) => line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim());
+    const isRule = (line: string) => /^\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(line.trim());
+    const renderMd = (text: string) => {
+      const frag = document.createDocumentFragment();
+      const lines = text.replace(/\r/g, '').split('\n');
+      let i = 0;
+      while (i < lines.length) {
+        const line = lines[i];
+        const t = line.trim();
+        if (!t) { i++; continue; }
+        if (t.startsWith('|')) {
+          const rows: string[][] = [];
+          let head: string[] | null = null;
+          while (i < lines.length && lines[i].trim().startsWith('|')) {
+            const l = lines[i];
+            if (isRule(l)) { if (!head && rows.length) head = rows.pop()!; }
+            else rows.push(cells(l));
+            i++;
+          }
+          const wrap = document.createElement('div');
+          wrap.className = 'md-table';
+          const table = document.createElement('table');
+          if (head) {
+            const thead = table.createTHead().insertRow();
+            head.forEach((c) => { const th = document.createElement('th'); inline(th, c); thead.append(th); });
+          }
+          const tbody = table.createTBody();
+          rows.forEach((r) => { const tr = tbody.insertRow(); r.forEach((c) => inline(tr.insertCell(), c)); });
+          wrap.append(table);
+          frag.append(wrap);
+          continue;
+        }
+        const ol = /^\d+[.)]\s+/;
+        const ul = /^[-*•]\s+/;
+        if (ol.test(t) || ul.test(t)) {
+          const re = ol.test(t) ? ol : ul;
+          const list = document.createElement(re === ol ? 'ol' : 'ul');
+          if (re === ol) { const n = parseInt(t, 10); if (n > 1) list.setAttribute('start', String(n)); }
+          while (i < lines.length && re.test(lines[i].trim())) {
+            const item = document.createElement('li');
+            inline(item, lines[i].trim().replace(re, ''));
+            list.append(item);
+            i++;
+          }
+          frag.append(list);
+          continue;
+        }
+        const p = document.createElement('p');
+        const buf: string[] = [];
+        while (i < lines.length) {
+          const l = lines[i].trim();
+          if (!l || l.startsWith('|') || ol.test(l) || ul.test(l)) break;
+          buf.push(l.replace(/^#{1,6}\s+/, ''));
+          i++;
+        }
+        buf.forEach((b, k) => { if (k) p.append(document.createElement('br')); inline(p, b); });
+        frag.append(p);
+      }
+      return frag;
+    };
+    const showMd = (li: HTMLElement, text: string) => { li.classList.add('md'); li.replaceChildren(renderMd(text)); };
+
     // 답변을 한 글자씩 타자 치듯 보여 줍니다. 움직임 줄이기 설정이면 바로 보여 줍니다.
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const typeOut = async (li: HTMLElement, text: string) => {
       const chars = Array.from(text);
-      if (calm || chars.length === 0) { li.textContent = text; return; }
+      if (calm || chars.length === 0) { showMd(li, text); return; }
       const step = Math.max(1, Math.ceil(chars.length / 160));
       li.textContent = '';
       li.classList.add('typing');
       log.setAttribute('aria-busy', 'true');
       for (let i = 0; i < chars.length; i += step) {
-        li.textContent = chars.slice(0, i + step).join('');
+        showMd(li, chars.slice(0, i + step).join(''));
         log.scrollTop = log.scrollHeight;
         await new Promise((r) => setTimeout(r, 18));
       }
-      li.textContent = text;
+      showMd(li, text);
       li.classList.remove('typing');
       log.setAttribute('aria-busy', 'false');
       log.scrollTop = log.scrollHeight;
@@ -221,6 +293,17 @@ const show = Boolean(endpoint) || demo;
   .chat-log :global(.typing)::after { content: '▍'; margin-left: 2px; color: var(--c-gold); animation: chat-caret .8s steps(1) infinite; }
   @keyframes chat-caret { 50% { opacity: 0; } }
   .chat-log :global(.err) { border-left-color: #b4432f; }
+  .chat-log :global(.md) { white-space: normal; max-width: 92%; }
+  .chat-log :global(.md p) { margin: 0 0 8px; }
+  .chat-log :global(.md > :last-child) { margin-bottom: 0; }
+  .chat-log :global(.md strong) { font-weight: 800; color: var(--c-deep2); }
+  .chat-log :global(.md ol), .chat-log :global(.md ul) { margin: 0 0 8px; padding-left: 1.4em; }
+  .chat-log :global(.md li) { max-width: none; padding: 0; margin: 2px 0; background: none; border: 0; box-shadow: none; white-space: normal; }
+  .chat-log :global(.md-table) { overflow-x: auto; margin: 0 0 8px; -webkit-overflow-scrolling: touch; }
+  .chat-log :global(.md table) { border-collapse: collapse; font-size: 14px; line-height: 1.45; min-width: 100%; }
+  .chat-log :global(.md th), .chat-log :global(.md td) { border: 1px solid var(--c-line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  .chat-log :global(.md th) { background: rgb(200 162 74 / 0.16); font-weight: 700; white-space: nowrap; }
+  @media (prefers-color-scheme: dark) { .chat-log :global(.md strong) { color: #e9d9ae; } }
 
   .chat-form { display: flex; gap: 8px; padding: 12px; background: var(--c-paper); border-top: 1px solid var(--c-line); }
   .chat-form textarea { flex: 1; resize: none; font: inherit; padding: 10px 14px; border-radius: 14px; color: var(--c-ink);
