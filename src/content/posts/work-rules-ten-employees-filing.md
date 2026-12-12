@@ -5,6 +5,7 @@ date: 2026-12-12
 category: 사업주 실무
 summary: "상시근로자 10인 이상 사업장은 취업규칙을 작성해 고용노동부에 신고해야 하며, 근로조건을 불리하게 바꿀 때는 근로자 과반수 동의를 받아야 효력이 생깁니다."
 tags: ["취업규칙", "근로기준법제93조", "불이익변경", "사업주실무"]
+image: /uploads/work-rules-ten-employees-filing.svg
 draft: false
 ---
 

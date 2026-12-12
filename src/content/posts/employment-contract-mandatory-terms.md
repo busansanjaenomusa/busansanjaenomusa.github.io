@@ -5,6 +5,7 @@ date: 2026-12-12
 category: 사업주 실무
 summary: "근로기준법 제17조에 따른 근로계약서 서면 교부 의무, 필수 기재 5개 항목, 기간제·단시간 근로자의 추가 기재 사항과 위반 시 벌칙 기준을 정리합니다."
 tags: ["근로계약서", "근로기준법제17조", "서면교부", "사업주실무"]
+image: /uploads/employment-contract-mandatory-terms.svg
 draft: false
 ---
 

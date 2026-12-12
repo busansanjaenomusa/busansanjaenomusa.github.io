@@ -5,6 +5,7 @@ date: 2026-12-12
 category: 상담 사례
 summary: "고정 연장근로수당을 포함한 월 260만 원 포괄임금 계약으로 주 52시간을 근무했을 때 2026년 최저임금 기준으로 월 40만 원 이상 차액이 발생한 계산 사례입니다."
 tags: ["상담사례", "포괄임금제", "최저임금미달", "연장근로수당"]
+image: /uploads/case-inclusive-wage-overtime-check.svg
 draft: false
 ---
 

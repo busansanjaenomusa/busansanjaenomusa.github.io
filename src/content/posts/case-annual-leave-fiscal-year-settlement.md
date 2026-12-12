@@ -5,6 +5,7 @@ date: 2026-12-12
 category: 상담 사례
 summary: "회계연도(1월 1일) 기준으로 연차를 부여받던 근로자가 퇴사하면서 입사일 기준보다 적게 받은 연차 차액을 정산 청구한 상담 사례의 법적 판단 기준을 정리합니다."
 tags: ["상담사례", "회계연도연차", "입사일기준", "연차정산"]
+image: /uploads/case-annual-leave-fiscal-year-settlement.svg
 draft: false
 ---
 

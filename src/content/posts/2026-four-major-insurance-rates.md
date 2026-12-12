@@ -5,6 +5,7 @@ date: 2026-12-12
 category: 4대보험·연차휴가
 summary: "2026년 국민연금 9.5%, 건강보험 7.19%, 장기요양 0.9448%, 고용보험 1.8% 기준에 따른 근로자 월급 공제액과 상·하한액 변화를 정리합니다."
 tags: ["4대보험", "국민연금", "건강보험", "2026년요율"]
+image: /uploads/2026-four-major-insurance-rates.svg
 draft: false
 ---
 

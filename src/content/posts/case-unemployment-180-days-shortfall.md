@@ -5,6 +5,7 @@ date: 2026-12-12
 category: 상담 사례
 summary: "주 5일제로 만 6개월을 일하고 권고사직됐으나 유급일수만 세는 피보험단위기간이 약 156일에 그쳐 실업급여가 막힌 사례와 전 직장 합산 확인 방법을 정리합니다."
 tags: ["상담사례", "실업급여", "피보험단위기간180일", "권고사직"]
+image: /uploads/case-unemployment-180-days-shortfall.svg
 draft: false
 ---
 

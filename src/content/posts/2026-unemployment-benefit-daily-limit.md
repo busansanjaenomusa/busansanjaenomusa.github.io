@@ -5,6 +5,7 @@ date: 2026-12-12
 category: 4대보험·연차휴가
 summary: "2026년 1월 1일 이후 이직자의 구직급여 1일 상한액은 68,100원, 8시간 기준 하한액은 66,048원이며, 퇴직 다음 날부터 12개월 이내에 수급을 마쳐야 합니다."
 tags: ["실업급여", "구직급여", "2026년상한액", "고용보험"]
+image: /uploads/2026-unemployment-benefit-daily-limit.svg
 draft: false
 ---
 

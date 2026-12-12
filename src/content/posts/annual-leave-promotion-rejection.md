@@ -5,6 +5,7 @@ date: 2026-12-12
 category: 4대보험·연차휴가
 summary: "근로기준법 제61조 연차 사용촉진 절차를 밟았더라도 지정 휴가일에 출근한 직원에게 명확한 노무수령 거부 의사를 밝히지 않으면 연차수당 지급 의무가 남습니다."
 tags: ["연차사용촉진", "연차수당", "노무수령거부", "2019다279283"]
+image: /uploads/annual-leave-promotion-rejection.svg
 draft: false
 ---
 

@@ -5,6 +5,7 @@ date: 2026-12-12
 category: 사업주 실무
 summary: "2026년 최저임금 시급 10,320원, 월 209시간 기준 2,156,880원의 산정 근거와 수습 10% 감액 조건, 산입 범위 위반 방지 체크포인트를 정리합니다."
 tags: ["2026년최저임금", "월209시간", "수습감액", "사업주실무"]
+image: /uploads/2026-minimum-wage-monthly-conversion.svg
 draft: false
 ---
 

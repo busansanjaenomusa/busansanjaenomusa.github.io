@@ -5,6 +5,7 @@ date: 2026-12-12
 category: 상담 사례
 summary: "형식상 3.3% 사업소득 프리랜서 계약을 맺었으나 실제로는 고정 출퇴근과 업무지시를 받으며 일한 근로자가 퇴사 후 4대보험 소급 취득과 퇴직금을 확인한 상담 사례입니다."
 tags: ["상담사례", "3.3%프리랜서", "근로자성", "4대보험소급"]
+image: /uploads/case-four-insurance-unregistered-freelancer.svg
 draft: false
 ---
 

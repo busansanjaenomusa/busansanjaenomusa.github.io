@@ -5,6 +5,7 @@ date: 2026-12-12
 category: 4대보험·연차휴가
 summary: "딱 1년(365일) 기간제 계약을 마치고 퇴사할 때 연차휴가가 26일이 아닌 최대 11일만 발생하는 대법원 2021다227100 판결 기준과 예외를 설명합니다."
 tags: ["연차휴가", "1년계약직", "연차수당", "2021다227100"]
+image: /uploads/one-year-contract-annual-leave.svg
 draft: false
 ---
 

@@ -5,6 +5,7 @@ date: 2026-12-12
 category: 사업주 실무
 summary: "근로기준법 제48조 제2항에 따라 모든 사업장은 급여 지급 시 임금명세서를 교부해야 하며, 연장·야간·휴일수당 계산방법이 빠지면 최대 500만 원 과태료 대상이 됩니다."
 tags: ["임금명세서", "근로기준법제48조", "과태료", "사업주실무"]
+image: /uploads/payslip-mandatory-items-penalty.svg
 draft: false
 ---
 

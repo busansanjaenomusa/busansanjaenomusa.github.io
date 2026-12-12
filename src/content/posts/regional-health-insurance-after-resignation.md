@@ -5,6 +5,7 @@ date: 2026-12-12
 category: 4대보험·연차휴가
 summary: "퇴사 후 직장가입자에서 지역가입자로 전환되면 회사 50% 지원이 사라지고 재산 점수가 반영됩니다. 임의계속가입 신청 기한과 유리·불리 비교 기준을 정리합니다."
 tags: ["건강보험료", "지역가입자", "임의계속가입", "퇴사후4대보험"]
+image: /uploads/regional-health-insurance-after-resignation.svg
 draft: false
 ---
 

@@ -5,6 +5,7 @@ date: 2026-12-12
 category: 사업주 실무
 summary: "퇴사 직원의 요청으로 자발적 퇴사를 권고사직으로 허위 신고하면 부정수급 연대책임이 생기며, 실제 권고사직 시에는 고용장려금 감원방지 의무 위반 여부를 먼저 점검해야 합니다."
 tags: ["권고사직", "사직서", "고용장려금", "이직확인서"]
+image: /uploads/recommended-resignation-vs-voluntary.svg
 draft: false
 ---
 

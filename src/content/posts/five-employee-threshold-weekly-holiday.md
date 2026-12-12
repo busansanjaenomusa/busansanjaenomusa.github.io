@@ -5,6 +5,7 @@ date: 2026-12-12
 category: 사업주 실무
 summary: "근로기준법 제11조 상시근로자 5인 이상 여부를 계산할 때 주휴일에 실제 출근하지 않은 근로자는 일별 인원에서 제외한다는 대법원 2020도16228 판결 기준을 정리합니다."
 tags: ["상시근로자수", "5인미만사업장", "주휴일", "2020도16228"]
+image: /uploads/five-employee-threshold-weekly-holiday.svg
 draft: false
 ---
 

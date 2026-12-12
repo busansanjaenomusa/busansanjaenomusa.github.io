@@ -5,6 +5,7 @@ date: 2026-12-12
 category: 사업주 실무
 summary: "4주 평균 주 15시간 미만 초단시간 근로자는 주휴수당·연차·퇴직금이 적용되지 않지만, 산재보험은 1시간만 일해도 가입 대상이며 3개월 이상 계속 근무 시 고용보험도 적용됩니다."
 tags: ["초단시간근로자", "주15시간미만", "주휴수당", "4대보험"]
+image: /uploads/part-time-weekly-holiday-allowance-rules.svg
 draft: false
 ---
 

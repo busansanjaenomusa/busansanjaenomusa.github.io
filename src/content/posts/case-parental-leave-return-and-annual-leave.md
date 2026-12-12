@@ -5,6 +5,7 @@ date: 2026-12-12
 category: 상담 사례
 summary: "1년간 육아휴직을 마치고 복직한 근로자에게 회사가 전년도 출근일이 없다는 이유로 연차 0일을 통보한 사안에서 근로기준법 제60조 제6항에 따라 15일 이상 정상 발생함을 확인한 사례입니다."
 tags: ["상담사례", "육아휴직복직", "연차휴가", "근로기준법제60조"]
+image: /uploads/case-parental-leave-return-and-annual-leave.svg
 draft: false
 ---
 

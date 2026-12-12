@@ -5,6 +5,7 @@ date: 2026-12-12
 category: 상담 사례
 summary: "정직원 3명과 요일별 단시간 아르바이트 4명이 번갈아 일하는 매장에서 연장수당과 연차 적용 여부를 놓고 상시근로자 5인 이상 해당성을 따져 본 상담 사례입니다."
 tags: ["상담사례", "상시근로자수", "단시간근로자", "5인미만"]
+image: /uploads/case-five-worker-split-shift-dispute.svg
 draft: false
 ---
 
