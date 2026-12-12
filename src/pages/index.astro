@@ -48,7 +48,7 @@ const featured = FEATURED.map((t) => ALL_TOOLS.find((x) => x.title === t)!).filt
           <p class="eyebrow">AI 상담 도우미</p>
           <h2 id="ai-ask-title" class="title">궁금한 건 지금 바로 AI에게 물어보세요</h2>
           <p>산재, 임금체불·퇴직금, 부당해고에 대해 24시간 일반적인 안내를 드립니다. 사건 검토가 필요하면 노무사가 직접 상담해 드립니다.</p>
-          <p class="ai-ask-trust"><strong>미국 Anthropic사의 AI ‘Claude’</strong>를 바탕으로, 20년 경력의 노무사가 산재·임금체불 상담에 맞춰 답변 지침을 직접 짜고 법령·고용노동부 공식 기준 자료를 정리해 넣었습니다. 일반 AI 챗봇보다 산재·임금체불 질문에 더 정확히 답하도록 다듬은 상담 도우미입니다.</p>
+          <p class="ai-ask-trust"><strong>미국 Anthropic사의 AI ‘Claude’</strong>를 바탕으로, 20년 경력의 노무사가 산재·임금체불 상담에 맞춰 system prompting(시스템 프롬프팅)을 하고 법령·고용노동부 공식 기준 자료를 정리해 넣었습니다. 일반 AI 챗봇보다 산재·임금체불 질문에 더 정확히 답하도록 다듬은 상담 도우미입니다.</p>
           <p class="ai-ask-safe">🔒 이 홈페이지는 상담 대화 내용을 저장하지 않습니다</p>
         </div>
         <div class="ai-ask-try">
