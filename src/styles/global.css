@@ -331,13 +331,18 @@ h2.title { font-size: clamp(24px, 3vw, 30px); }
 .section.deep .more { color: #e9d9ae; }
 
 /* AI 상담 도우미 크게 보이기 (홈) */
-.section.ai-ask{padding-top:56px;padding-bottom:56px}
-.ai-ask-box{display:grid;grid-template-columns:1.1fr 1fr;gap:36px;align-items:center;padding:36px 40px;border-radius:24px;color:#fff;
+.section.ai-ask{padding-top:84px;padding-bottom:56px}
+.ai-ask-box{position:relative;display:grid;grid-template-columns:1.1fr 1fr;gap:36px;align-items:center;padding:64px 40px 36px;border-radius:24px;color:#fff;
   background:radial-gradient(90% 120% at 100% 0%,rgb(200 162 74 / .25),transparent 55%),linear-gradient(135deg,#1d5640,#123a2c);
   box-shadow:0 20px 50px rgb(18 58 44 / .28)}
 .ai-ask-copy .eyebrow{color:var(--gold)}
 .ai-ask-copy .title{color:#fff;margin:.2em 0 .5em}
-.ai-ask-copy p:last-child{color:rgb(255 255 255 / .82);margin:0;line-height:1.7}
+.ai-ask-copy p:not(.eyebrow):not(.ai-ask-safe){color:rgb(255 255 255 / .82);margin:0;line-height:1.7}
+.ai-ask-safe{display:inline-block;margin:14px 0 0;padding:6px 12px;border-radius:999px;font-size:14px;font-weight:600;color:#f3e6bf;background:rgb(255 255 255 / .1);border:1px solid rgb(200 162 74 / .5)}
+.ai-ask-mascot{position:absolute;left:28px;top:-50px;display:flex;align-items:flex-start;gap:6px;pointer-events:none;filter:drop-shadow(0 8px 14px rgb(0 0 0 / .25))}
+.ai-ask-bubble{margin-top:14px;padding:7px 14px;border-radius:14px 14px 14px 4px;background:#fff;color:#123a2c;font-size:14px;font-weight:700;white-space:nowrap;animation:ai-bubble 3.2s ease-in-out infinite}
+@keyframes ai-bubble{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.ai-ask-bubble{animation:none}}
 .ai-ask-input{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;padding:10px 10px 10px 20px;border:0;border-radius:16px;
   background:#fff;color:#5b645f;font:inherit;cursor:pointer;text-align:left;box-shadow:0 0 0 4px rgb(200 162 74 / .45)}
 .ai-ask-input:hover{box-shadow:0 0 0 4px var(--gold)}
@@ -346,7 +351,7 @@ h2.title { font-size: clamp(24px, 3vw, 30px); }
 .ai-ask-chips button{border:1px solid rgb(255 255 255 / .28);background:rgb(255 255 255 / .08);color:#fff;font:inherit;font-size:14px;
   padding:8px 14px;border-radius:999px;cursor:pointer}
 .ai-ask-chips button:hover{background:rgb(255 255 255 / .18);border-color:var(--gold)}
-@media (max-width:820px){.ai-ask-box{grid-template-columns:1fr;padding:28px 22px;gap:22px}}
+@media (max-width:820px){.ai-ask-box{grid-template-columns:1fr;padding:56px 22px 28px;gap:22px}.ai-ask-mascot{left:16px;top:-44px}.ai-ask-mascot svg{width:80px;height:80px}}
 
 /* 바깥 채널 자랑 구역 (홈) */
 .section.channels{padding-top:24px}

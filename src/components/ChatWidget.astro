@@ -1,5 +1,6 @@
 ---
 import { SITE } from '../data/site';
+import Mascot from './Mascot.astro';
 // 실제 주소가 있으면 실제 답변, 미리보기 빌드에서는 예시 답변으로 동작합니다.
 const endpoint = SITE.chatEndpoint;
 const demo = !endpoint && process.env.PREVIEW === '1';
@@ -8,12 +9,12 @@ const show = Boolean(endpoint) || demo;
 {show && (
   <div class="chat" data-endpoint={endpoint} data-demo={demo ? '1' : '0'}>
     <button type="button" class="chat-open" aria-expanded="false" aria-controls="chat-panel">
-      <span class="chat-open-mark" aria-hidden="true">AI</span>
+      <span class="chat-open-mark" aria-hidden="true"><Mascot size={40} /></span>
       <span class="chat-open-text"><strong>AI 상담 도우미</strong><small>산재·임금 궁금증 바로 묻기</small></span>
     </button>
     <section id="chat-panel" class="chat-panel" hidden aria-label="AI 상담 도우미">
       <header class="chat-head">
-        <span class="chat-avatar" aria-hidden="true">신</span>
+        <span class="chat-avatar" aria-hidden="true"><Mascot size={38} animate={false} /></span>
         <span class="chat-title"><strong>AI 상담 도우미</strong><small>부산산재노무사 · 일반 안내</small></span>
         <button type="button" class="chat-close" aria-label="닫기">✕</button>
       </header>
@@ -25,7 +26,7 @@ const show = Boolean(endpoint) || demo;
         <textarea id="chat-input" rows="2" maxlength="800" placeholder="예: 출퇴근길 사고도 산재가 되나요?" required></textarea>
         <button type="submit" aria-label="보내기">보내기</button>
       </form>
-      <p class="chat-note">AI 일반 안내이며 법률 자문이 아닙니다. 이름·연락처·병명 같은 개인정보는 쓰지 마세요. <a href="/privacy/">개인정보 처리방침</a></p>
+      <p class="chat-note"><strong class="chat-safe">🔒 이 홈페이지는 상담 대화 내용을 저장하지 않습니다.</strong> AI 일반 안내이며 법률 자문이 아닙니다. 이름·연락처·병명 같은 개인정보는 쓰지 마세요. <a href="/privacy/">개인정보 처리방침</a></p>
     </section>
   </div>
 )}
@@ -77,6 +78,26 @@ const show = Boolean(endpoint) || demo;
       return li;
     };
 
+    // 답변을 한 글자씩 타자 치듯 보여 줍니다. 움직임 줄이기 설정이면 바로 보여 줍니다.
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const typeOut = async (li: HTMLElement, text: string) => {
+      const chars = Array.from(text);
+      if (calm || chars.length === 0) { li.textContent = text; return; }
+      const step = Math.max(1, Math.ceil(chars.length / 160));
+      li.textContent = '';
+      li.classList.add('typing');
+      log.setAttribute('aria-busy', 'true');
+      for (let i = 0; i < chars.length; i += step) {
+        li.textContent = chars.slice(0, i + step).join('');
+        log.scrollTop = log.scrollHeight;
+        await new Promise((r) => setTimeout(r, 18));
+      }
+      li.textContent = text;
+      li.classList.remove('typing');
+      log.setAttribute('aria-busy', 'false');
+      log.scrollTop = log.scrollHeight;
+    };
+
     input.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); }
     });
@@ -109,8 +130,8 @@ const show = Boolean(endpoint) || demo;
           if (!res.ok || typeof data.reply !== 'string') throw new Error(data.error || '');
           reply = data.reply;
         }
-        wait.textContent = reply;
         history.push({ role: 'assistant', content: reply });
+        await typeOut(wait, reply);
       } catch (err) {
         history.pop();
         wait.textContent = (err instanceof Error && err.message) || '잠시 답변을 드릴 수 없습니다. 전화로 문의해 주세요.';
@@ -125,9 +146,9 @@ const show = Boolean(endpoint) || demo;
 
 <style>
   .chat { position: fixed; right: 18px; bottom: 18px; z-index: 30; font-size: 15.5px;
-    --c-deep: #123a2c; --c-deep2: #1d5640; --c-gold: #c8a24a; --c-paper: #fbfaf6; --c-bot: #ffffff; --c-ink: #1b231f; --c-line: rgb(18 58 44 / 0.12); }
+    --c-deep: #123a2c; --c-deep2: #1d5640; --c-gold: #c8a24a; --c-paper: #fbfaf6; --c-bot: #ffffff; --c-user: #f3e6bf; --c-user-ink: #2b2410; --c-ink: #1b231f; --c-line: rgb(18 58 44 / 0.12); }
   @media (prefers-color-scheme: dark) {
-    .chat { --c-paper: #141a17; --c-bot: #1d2521; --c-ink: #e6ebe7; --c-line: rgb(255 255 255 / 0.1); }
+    .chat { --c-paper: #141a17; --c-bot: #232c27; --c-user: #c8a24a; --c-user-ink: #1b1405; --c-ink: #e6ebe7; --c-line: rgb(255 255 255 / 0.1); }
   }
   .chat-open {
     display: flex; align-items: center; gap: 12px; border: 0; cursor: pointer; font: inherit; text-align: left;
@@ -137,8 +158,8 @@ const show = Boolean(endpoint) || demo;
     transition: transform .18s ease, box-shadow .18s ease;
   }
   .chat-open:hover { transform: translateY(-2px); box-shadow: 0 14px 34px rgb(18 58 44 / 0.42), 0 0 0 3px var(--c-gold); }
-  .chat-open-mark { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%;
-    background: var(--c-gold); color: var(--c-deep); font-weight: 800; font-size: 15px; letter-spacing: .02em; }
+  .chat-open-mark { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%;
+    background: #f6efdc; color: var(--c-deep); font-weight: 800; font-size: 15px; letter-spacing: .02em; }
   .chat-open-text { display: flex; flex-direction: column; line-height: 1.25; }
   .chat-open-text strong { font-size: 15.5px; }
   .chat-open-text small { font-size: 12.5px; opacity: .8; }
@@ -159,7 +180,7 @@ const show = Boolean(endpoint) || demo;
   .chat-head::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
     background: linear-gradient(90deg, var(--c-gold), rgb(200 162 74 / 0)); }
   .chat-avatar { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; flex: none;
-    background: var(--c-gold); color: var(--c-deep); font-weight: 800; box-shadow: 0 0 0 3px rgb(255 255 255 / 0.18); }
+    background: #f6efdc; color: var(--c-deep); font-weight: 800; box-shadow: 0 0 0 3px rgb(200 162 74 / 0.6); }
   .chat-title { display: flex; flex-direction: column; flex: 1; line-height: 1.3; }
   .chat-title strong { font-size: 16.5px; }
   .chat-title small { font-size: 12.5px; color: #e9d9ae; }
@@ -174,8 +195,10 @@ const show = Boolean(endpoint) || demo;
   .chat-log .bot { align-self: flex-start; background: var(--c-bot); border-radius: 4px 16px 16px 16px;
     border-left: 3px solid var(--c-gold); box-shadow: 0 2px 10px rgb(18 58 44 / 0.08); }
   .chat-log .bot a { color: inherit; text-decoration-color: var(--c-gold); text-underline-offset: 3px; }
-  .chat-log .user { align-self: flex-end; color: #fff; border-radius: 16px 4px 16px 16px;
-    background: linear-gradient(135deg, var(--c-deep2), var(--c-deep)); box-shadow: 0 4px 12px rgb(18 58 44 / 0.22); }
+  .chat-log .user { align-self: flex-end; color: var(--c-user-ink); border-radius: 16px 4px 16px 16px;
+    background: var(--c-user); border-right: 3px solid var(--c-deep2); box-shadow: 0 4px 12px rgb(120 90 20 / 0.18); }
+  .chat-log .typing::after { content: '▍'; margin-left: 2px; color: var(--c-gold); animation: chat-caret .8s steps(1) infinite; }
+  @keyframes chat-caret { 50% { opacity: 0; } }
   .chat-log .err { border-left-color: #b4432f; }
 
   .chat-form { display: flex; gap: 8px; padding: 12px; background: var(--c-paper); border-top: 1px solid var(--c-line); }
@@ -188,6 +211,8 @@ const show = Boolean(endpoint) || demo;
   .chat-form button:disabled { opacity: 0.6; cursor: wait; }
   .chat-note { margin: 0; padding: 0 14px 10px; font-size: 11.5px; line-height: 1.5; color: #7b847f; background: var(--c-paper); text-align: center; }
   .chat-note a { color: inherit; }
+  .chat-safe { display: block; color: var(--c-deep2); font-weight: 700; font-size: 12px; margin-bottom: 2px; }
+  @media (prefers-color-scheme: dark) { .chat-safe { color: #e9d9ae; } }
   @media (prefers-reduced-motion: reduce) { .chat-open { transition: none; } .chat-open:hover { transform: none; } }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 </style>
