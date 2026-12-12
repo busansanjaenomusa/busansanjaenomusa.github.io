@@ -1,5 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { SYSTEM_PROMPT } from "./prompt";
+import { pickKnowledge } from "./knowledge";
 
 interface Env {
   ANTHROPIC_API_KEY: string;
@@ -76,6 +77,13 @@ export default {
     const turns = validate(body);
     if (typeof turns === "string") return json({ error: turns }, 400, headers);
 
+    // 최근 질문 3개에 맞는 분야의 공개 기준 자료만 지침 뒤에 붙입니다.
+    const recentUserText = turns.filter((t) => t.role === "user").slice(-3).map((t) => t.content).join(" ");
+    const knowledge = pickKnowledge(recentUserText);
+    const system = knowledge
+      ? [{ type: "text" as const, text: SYSTEM_PROMPT }, { type: "text" as const, text: knowledge }]
+      : SYSTEM_PROMPT;
+
     const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
     try {
       // Claude Haiku 5.5: 생각 단계는 끄고(effort low에서 허용), 짧은 안내 답변만 받습니다.
@@ -86,7 +94,7 @@ export default {
         thinking: { type: "disabled" },
         output_config: { effort: "low" },
         cache_control: { type: "ephemeral" },
-        system: SYSTEM_PROMPT,
+        system,
         messages: turns,
       });
 
