@@ -10,13 +10,13 @@ interface Env {
 type Turn = { role: "user" | "assistant"; content: string };
 
 const MODEL = "claude-haiku-5-5";
-const MAX_QUESTIONS = 10; // 대화 한 번에 받는 방문자 질문 수 상한(토큰 절약)
-const MAX_TURNS = MAX_QUESTIONS * 2 - 1; // 질문 10번 + 그 사이 답변 9번
+const MAX_QUESTIONS = 30; // 대화 한 번에 받는 방문자 질문 수 상한(토큰 절약)
+const MAX_TURNS = MAX_QUESTIONS * 2 - 1; // 질문 30번 + 그 사이 답변 29번
 const MAX_CHARS = 800; // 방문자 말 한 번의 글자 수 상한
 const MAX_TOKENS = 1024; // 답변 길이 상한
 
 const LIMIT_HINT =
-  "AI 상담은 한 번에 질문 10번까지 이용하실 수 있습니다. 더 궁금하신 점은 전화 051-832-7227이나 상담 신청(/counsel/)으로 문의해 주세요. 노무사가 직접 자세히 안내해 드립니다.";
+  "AI 상담은 한 번에 질문 30번까지 이용하실 수 있습니다. 더 궁금하신 점은 전화 051-832-7227이나 상담 신청(/counsel/)으로 문의해 주세요. 노무사가 직접 자세히 안내해 드립니다.";
 
 const COUNSEL_HINT =
   "이 질문은 제가 답하기 어렵습니다. 상담 신청(/counsel/)이나 전화 051-832-7227로 문의해 주세요.";
