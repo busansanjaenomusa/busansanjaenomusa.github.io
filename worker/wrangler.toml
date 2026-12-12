@@ -8,3 +8,10 @@ ALLOWED_ORIGIN = "https://busansanjaenomusa.github.io"
 
 # API 키는 여기에 쓰지 않습니다. 본인이 아래 명령으로 직접 넣습니다.
 #   npx wrangler secret put ANTHROPIC_API_KEY
+
+# 실행 로그를 대시보드에서 볼 수 있게 합니다.
+# 대시보드에서 켠 설정이 다음 배포 때 꺼지지 않도록 여기에도 함께 남깁니다.
+[observability.logs]
+enabled = true
+invocation_logs = true
+persist = true
