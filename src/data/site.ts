@@ -23,6 +23,7 @@ export const SITE = {
   // AI 상담 도우미 중계 주소(Cloudflare Worker). 비워 두면 도우미가 화면에 나오지 않습니다.
   chatEndpoint: 'https://busansanjae-chat.alskejdj8.workers.dev',
   naverVerification: '64c129edf52575c7992093e9ad9b9a5f94254691',
+  ga4Id: 'G-RRK32S9T4X',
 };
 
 export const abs = (path: string) => (path.startsWith('http') ? path : SITE.url + path);
