@@ -9,7 +9,7 @@ interface Env {
 
 type Turn = { role: "user" | "assistant"; content: string };
 
-const MODEL = "claude-haiku-5-5";
+const MODEL = "claude-sonnet-5-5";
 const MAX_QUESTIONS = 30; // 대화 한 번에 받는 방문자 질문 수 상한(토큰 절약)
 const MAX_TURNS = MAX_QUESTIONS * 2 - 1; // 질문 30번 + 그 사이 답변 29번
 const MAX_CHARS = 800; // 방문자 말 한 번의 글자 수 상한
@@ -90,12 +90,12 @@ export default {
 
     const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
     try {
-      // Claude Haiku 5.5: 생각 단계는 끄고(effort low에서 허용), 짧은 안내 답변만 받습니다.
-      // Haiku에는 서버 쪽 대체 모델(fallbacks)이 없어서, 거절되면 아래에서 상담 안내 문구로 바꿉니다.
+      // Claude Sonnet 5.5: 생각 단계는 끄고(between_tools, effort low), 안내 답변만 받습니다.
+      // between_tools는 Sonnet 5.5 전용이라 대체 모델(fallbacks)은 쓰지 않고, 거절되면 아래에서 상담 안내 문구로 바꿉니다.
       const response = await client.messages.create({
         model: MODEL,
         max_tokens: MAX_TOKENS,
-        thinking: { type: "disabled" },
+        thinking: { type: "between_tools" },
         output_config: { effort: "low" },
         cache_control: { type: "ephemeral" },
         system,
