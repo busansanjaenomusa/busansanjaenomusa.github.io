@@ -32,7 +32,7 @@ const show = Boolean(endpoint) || demo;
 )}
 
 <script>
-  const MAX_TURNS = 12;
+  const MAX_QUESTIONS = 10; // 한 대화에서 받는 질문 수 상한(토큰 절약)
   const DEMO_REPLY =
     '미리보기라서 실제 AI 대신 예시 답변을 보여 드립니다. 실제로는 Claude Haiku 5.5가 일반적인 안내를 짧게 드리고, 사건 검토가 필요하면 상담 신청(/counsel/)을 권합니다.';
 
@@ -68,6 +68,26 @@ const show = Boolean(endpoint) || demo;
       const q = t.dataset.q;
       if (q && !send.disabled) { input.value = q; form.requestSubmit(); }
     });
+
+    let asked = 0;
+    // 질문 10번을 채우면 입력을 막고 전화·상담 신청으로 안내합니다.
+    const showLimit = () => {
+      const li = document.createElement('li');
+      li.className = 'bot limit';
+      li.append('AI 상담은 한 번에 질문 10번까지 이용하실 수 있습니다. 더 궁금하신 점은 ');
+      const tel = document.createElement('a');
+      tel.href = 'tel:0518327227';
+      tel.textContent = '전화 051-832-7227';
+      const cs = document.createElement('a');
+      cs.href = '/counsel/';
+      cs.textContent = '상담 신청';
+      li.append(tel, '이나 ', cs, '으로 문의해 주세요. 노무사가 직접 자세히 안내해 드립니다.');
+      log.append(li);
+      log.scrollTop = log.scrollHeight;
+      input.disabled = true;
+      send.disabled = true;
+      input.placeholder = '질문 10번을 모두 쓰셨습니다. 전화나 상담 신청을 이용해 주세요.';
+    };
 
     const add = (who: 'user' | 'bot', text: string) => {
       const li = document.createElement('li');
@@ -106,10 +126,7 @@ const show = Boolean(endpoint) || demo;
       e.preventDefault();
       const text = input.value.trim();
       if (!text) return;
-      if (history.length + 1 > MAX_TURNS) {
-        add('bot', '대화가 길어졌습니다. 자세한 내용은 상담 신청이나 전화로 문의해 주세요.');
-        return;
-      }
+      if (asked >= MAX_QUESTIONS) { if (!input.disabled) showLimit(); return; }
       add('user', text);
       input.value = '';
       send.disabled = true;
@@ -131,14 +148,18 @@ const show = Boolean(endpoint) || demo;
           reply = data.reply;
         }
         history.push({ role: 'assistant', content: reply });
+        asked += 1;
         await typeOut(wait, reply);
+        if (asked >= MAX_QUESTIONS) showLimit();
       } catch (err) {
         history.pop();
         wait.textContent = (err instanceof Error && err.message) || '잠시 답변을 드릴 수 없습니다. 전화로 문의해 주세요.';
         wait.classList.add('err');
       } finally {
-        send.disabled = false;
-        input.focus();
+        if (asked < MAX_QUESTIONS) {
+          send.disabled = false;
+          input.focus();
+        }
       }
     });
   }
@@ -205,6 +226,7 @@ const show = Boolean(endpoint) || demo;
   .chat-form textarea { flex: 1; resize: none; font: inherit; padding: 10px 14px; border-radius: 14px; color: var(--c-ink);
     background: var(--c-bot); border: 1px solid var(--c-line); outline: none; }
   .chat-form textarea:focus { border-color: var(--c-gold); box-shadow: 0 0 0 3px rgb(200 162 74 / 0.25); }
+  .chat-form textarea:disabled { opacity: 0.7; cursor: not-allowed; }
   .chat-form button { border: 0; border-radius: 14px; padding: 0 16px; font: inherit; font-weight: 700; cursor: pointer;
     background: var(--c-gold); color: var(--c-deep); }
   .chat-form button:hover { filter: brightness(1.05); }
