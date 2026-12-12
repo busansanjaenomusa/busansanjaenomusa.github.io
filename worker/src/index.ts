@@ -18,6 +18,10 @@ const MAX_TOKENS = 1024; // 답변 길이 상한
 const LIMIT_HINT =
   "AI 상담은 한 번에 질문 30번까지 이용하실 수 있습니다. 더 궁금하신 점은 전화 051-832-7227이나 상담 신청(/counsel/)으로 문의해 주세요. 노무사가 직접 자세히 안내해 드립니다.";
 
+// 질문 5번째·10번째·15번째…(5의 배수)에만 답변 끝에 붙이는 상담 안내입니다.
+const COUNSEL_EVERY = 5;
+const COUNSEL_FOOTER =
+  "상담 문의는 전화 051-832-7227 또는 상담 신청 페이지(/counsel/)를 이용해 주세요. 사건 내용을 간단히 알려 주시면 어떤 부분을 도와드릴 수 있는지 안내해 드리겠습니다.";
 const COUNSEL_HINT =
   "이 질문은 제가 답하기 어렵습니다. 상담 신청(/counsel/)이나 전화 051-832-7227로 문의해 주세요.";
 
@@ -106,7 +110,11 @@ export default {
         .join("\n")
         .trim();
       if (!text) return json({ reply: COUNSEL_HINT }, 200, headers);
-      const reply = response.stop_reason === "max_tokens" ? `${text}…` : text;
+      let reply = response.stop_reason === "max_tokens" ? `${text}…` : text;
+      const questionNo = turns.filter((t) => t.role === "user").length;
+      if (questionNo % COUNSEL_EVERY === 0 && !reply.includes("051-832-7227")) {
+        reply = `${reply}\n\n${COUNSEL_FOOTER}`;
+      }
       return json({ reply }, 200, headers);
     } catch (err) {
       // 대화 내용은 기록하지 않고, 오류 종류만 남깁니다.
