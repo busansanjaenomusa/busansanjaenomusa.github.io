@@ -6,6 +6,11 @@ compatibility_flags = ["nodejs_compat"]
 [vars]
 ALLOWED_ORIGIN = "https://busansanjaenomusa.github.io"
 
+# 접속자별 하루 질문 횟수 저장소(Cloudflare KV, 무료 한도 안에서 사용)
+[[kv_namespaces]]
+binding = "DAILY"
+id = "bcc2527cda124cd3bd20d43657a333b1"
+
 # API 키는 여기에 쓰지 않습니다. 본인이 아래 명령으로 직접 넣습니다.
 #   npx wrangler secret put ANTHROPIC_API_KEY
 

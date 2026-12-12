@@ -5,6 +5,7 @@ import { pickKnowledge } from "./knowledge";
 interface Env {
   ANTHROPIC_API_KEY: string;
   ALLOWED_ORIGIN: string;
+  DAILY: KVNamespace; // 접속자별 하루 질문 횟수(접속 주소는 알아볼 수 없게 바꾼 값만, 2일 뒤 자동 삭제)
 }
 
 type Turn = { role: "user" | "assistant"; content: string };
@@ -17,6 +18,19 @@ const MAX_TOKENS = 1536; // 답변 길이 상한
 
 const LIMIT_HINT =
   "AI 상담은 한 번에 질문 20번까지 이용하실 수 있습니다. 더 궁금하신 점은 전화 051-832-7227이나 상담 신청(/counsel/)으로 문의해 주세요. 노무사가 직접 자세히 안내해 드립니다.";
+
+// 같은 접속자(접속 주소 기준)가 하루에 할 수 있는 질문 수. 새로고침해도 줄지 않습니다.
+const DAILY_MAX = 40;
+const DAILY_HINT =
+  "오늘 AI 상담 이용 한도(하루 질문 40번)를 모두 쓰셨습니다. 내일 다시 이용하시거나, 지금 바로 전화 051-832-7227 또는 상담 신청(/counsel/)으로 문의해 주세요. 노무사가 직접 안내해 드립니다.";
+
+// 한국 날짜 + 접속 주소를 SHA-256으로 바꾼 값만 키로 씁니다(원래 주소는 저장하지 않음).
+async function dailyKey(ip: string): Promise<string> {
+  const day = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`busansanjae-chat:${day}:${ip}`));
+  const hex = [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  return `d:${day}:${hex.slice(0, 32)}`;
+}
 
 // 질문 5번째·10번째·15번째…(5의 배수)에만 답변 끝에 붙이는 상담 안내입니다.
 const COUNSEL_EVERY = 5;
@@ -81,6 +95,18 @@ export default {
     const turns = validate(body);
     if (typeof turns === "string") return json({ error: turns }, 400, headers);
 
+    // 하루 한도 확인. 저장소에 문제가 있으면 막지 않고 그대로 답합니다.
+    const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+    let key = "";
+    let used = 0;
+    try {
+      key = await dailyKey(ip);
+      used = Number((await env.DAILY.get(key)) || 0);
+    } catch (err) {
+      console.error("daily_read_error");
+    }
+    if (used >= DAILY_MAX) return json({ error: DAILY_HINT, daily_limit: true }, 429, headers);
+
     // 최근 질문 3개에 맞는 분야의 공개 기준 자료만 지침 뒤에 붙입니다.
     const recentUserText = turns.filter((t) => t.role === "user").slice(-3).map((t) => t.content).join(" ");
     const knowledge = pickKnowledge(recentUserText);
@@ -114,6 +140,13 @@ export default {
       const questionNo = turns.filter((t) => t.role === "user").length;
       if (questionNo % COUNSEL_EVERY === 0 && !reply.includes("051-832-7227")) {
         reply = `${reply}\n\n${COUNSEL_FOOTER}`;
+      }
+      if (key) {
+        try {
+          await env.DAILY.put(key, String(used + 1), { expirationTtl: 2 * 24 * 3600 });
+        } catch {
+          console.error("daily_write_error");
+        }
       }
       return json({ reply }, 200, headers);
     } catch (err) {
