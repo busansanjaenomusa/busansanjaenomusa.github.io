@@ -1,11 +1,15 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { SYSTEM_PROMPT } from "./prompt";
 import { pickKnowledge } from "./knowledge";
+import { retrieveWikiContext } from "./rag";
 
 interface Env {
   ANTHROPIC_API_KEY: string;
   ALLOWED_ORIGIN: string;
   DAILY: KVNamespace; // 접속자별 하루 질문 횟수(접속 주소는 알아볼 수 없게 바꾼 값만, 2일 뒤 자동 삭제)
+  // 아래 둘은 아직 배포 전이어도 동작하도록 optional입니다. 없으면 기존 정적 지식만 씁니다.
+  AI?: Ai; // Workers AI(임베딩)
+  VECTORIZE?: VectorizeIndex; // 위키 검색 인덱스
 }
 
 type Turn = { role: "user" | "assistant"; content: string };
@@ -203,8 +207,19 @@ export default {
     // 최근 질문 3개에 맞는 분야의 공개 기준 자료만 지침 뒤에 붙입니다.
     const recentUserText = turns.filter((t) => t.role === "user").slice(-3).map((t) => t.content).join(" ");
     const knowledge = pickKnowledge(recentUserText);
-    const system = knowledge
-      ? [{ type: "text" as const, text: SYSTEM_PROMPT }, { type: "text" as const, text: knowledge }]
+
+    // 위키 검색(RAG). 바인딩이 없거나 실패하면 빈 문자열이 오고, 그때는 위 정적 지식만 씁니다.
+    const lastUser = turns.filter((t) => t.role === "user").slice(-1)[0]?.content ?? "";
+    let wiki = "";
+    try {
+      wiki = await retrieveWikiContext(lastUser, env);
+    } catch (err) {
+      console.error("rag_unhandled", err instanceof Error ? err.message : "unknown");
+    }
+
+    const extra = [knowledge, wiki].filter(Boolean).join("\n\n");
+    const system = extra
+      ? [{ type: "text" as const, text: SYSTEM_PROMPT }, { type: "text" as const, text: extra }]
       : SYSTEM_PROMPT;
 
     const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
