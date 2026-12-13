@@ -80,8 +80,6 @@ function chunkMetadata(chunk, batch) {
     conclusion: chunk.conclusion ?? "",
     legal_basis: Array.isArray(chunk.legal_basis) ? chunk.legal_basis.join(" / ") : "",
     caution: chunk.caution ?? "",
-    source_doc: chunk.source?.doc ?? "",
-    source_path: chunk.source?.wiki_path ?? "",
   };
 }
 

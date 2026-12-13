@@ -2,6 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { SYSTEM_PROMPT } from "./prompt";
 import { pickKnowledge } from "./knowledge";
 import { retrieveWikiContext } from "./rag";
+import { syncWiki } from "./wiki-loader";
 
 interface Env {
   ANTHROPIC_API_KEY: string;
@@ -172,7 +173,9 @@ async function handleCounsel(body: unknown, request: Request, env: Env, headers:
 }
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    // 위키 조각이 바뀌었으면 응답과 별도로 Vectorize에 다시 넣습니다(바뀐 것이 없으면 바로 끝남).
+    if (request.method === "POST") ctx.waitUntil(syncWiki(env));
     const origin = request.headers.get("Origin");
     const headers = cors(env, origin);
 
