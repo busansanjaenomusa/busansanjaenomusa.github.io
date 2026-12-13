@@ -4,8 +4,7 @@
   "type": "module",
   "scripts": {
     "deploy": "wrangler deploy",
-    "check": "tsc --noEmit",
-    "rag:ingest": "node scripts/ingest-rag.mjs"
+    "check": "tsc --noEmit"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0"
