@@ -11,6 +11,18 @@ ALLOWED_ORIGIN = "https://busansanjaenomusa.github.io"
 binding = "DAILY"
 id = "bcc2527cda124cd3bd20d43657a333b1"
 
+# 위키 검색(RAG)용 Workers AI 임베딩 바인딩.
+# 임베딩 모델은 @cf/baai/bge-m3(1024차원)이고, 코드에서 env.AI.run(...)으로 부릅니다.
+[ai]
+binding = "AI"
+
+# 위키 조각 벡터 검색 인덱스(Cloudflare Vectorize).
+# 인덱스는 아래 명령으로 한 번 만듭니다(1024차원·코사인 유사도).
+#   npx wrangler vectorize create busansanjae-wiki --dimensions=1024 --metric=cosine
+[[vectorize]]
+binding = "VECTORIZE"
+index_name = "busansanjae-wiki"
+
 # API 키는 여기에 쓰지 않습니다. 본인이 아래 명령으로 직접 넣습니다.
 #   npx wrangler secret put ANTHROPIC_API_KEY
 
