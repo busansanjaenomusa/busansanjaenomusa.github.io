@@ -2,6 +2,7 @@
 // 새 묶음(data/rag-batch-002.json 등)을 추가하면 아래에 import 한 줄과 목록 한 줄을 더하세요.
 // 배포 뒤 첫 질문이 들어올 때 Worker가 바뀐 묶음만 스스로 임베딩해 Vectorize에 넣습니다(wiki-loader.ts).
 import batch001 from "../data/rag-batch-001.json";
+import batch002 from "../data/rag-batch-002.json";
 
 export type WikiChunk = {
   id: string;
@@ -16,4 +17,5 @@ export type WikiChunk = {
 
 export const WIKI_BATCHES: { name: string; chunks: WikiChunk[] }[] = [
   { name: "rag-batch-001", chunks: batch001 as WikiChunk[] },
+  { name: "rag-batch-002", chunks: batch002 as WikiChunk[] },
 ];
