@@ -82,7 +82,7 @@ const show = Boolean(endpoint) || demo;
     const close = root.querySelector<HTMLButtonElement>('.chat-close')!;
     const log = root.querySelector<HTMLOListElement>('.chat-log')!;
     const form = root.querySelector<HTMLFormElement>('.chat-form')!;
-    const input = root.querySelector<HTMLTextAreaElement>('textarea')!;
+    const input = form.querySelector<HTMLTextAreaElement>('#chat-input')!;
     const send = form.querySelector<HTMLButtonElement>('button')!;
     const history: { role: 'user' | 'assistant'; content: string }[] = [];
 
