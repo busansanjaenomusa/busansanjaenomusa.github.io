@@ -62,6 +62,7 @@ const show = Boolean(endpoint) || demo;
       <form class="chat-form">
         <label class="sr" for="chat-input">질문</label>
         <textarea id="chat-input" rows="2" maxlength="800" placeholder="예: 출퇴근길 사고도 산재가 되나요?" required></textarea>
+        <button type="button" class="chat-mic" aria-label="말로 질문하기" aria-pressed="false" title="말로 질문하기" hidden>🎤</button>
         <button type="submit" aria-label="보내기">보내기</button>
       </form>
       <p class="chat-note"><strong class="chat-safe">🔒 이 홈페이지는 상담 대화 내용을 저장하지 않습니다.</strong> AI 일반 안내이며 법률 자문이 아닙니다. 대화창에는 이름·연락처·병명 같은 개인정보를 쓰지 마시고, 연락처는 상담 신청서에만 적어 주세요. <a href="/privacy/">개인정보 처리방침</a></p>
@@ -83,7 +84,8 @@ const show = Boolean(endpoint) || demo;
     const log = root.querySelector<HTMLOListElement>('.chat-log')!;
     const form = root.querySelector<HTMLFormElement>('.chat-form')!;
     const input = form.querySelector<HTMLTextAreaElement>('#chat-input')!;
-    const send = form.querySelector<HTMLButtonElement>('button')!;
+    const send = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    const mic = form.querySelector<HTMLButtonElement>('.chat-mic')!;
     const history: { role: 'user' | 'assistant'; content: string }[] = [];
 
     const toggle = (on: boolean) => {
@@ -292,8 +294,55 @@ const show = Boolean(endpoint) || demo;
       if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); }
     });
 
+    // 음성 입력: 브라우저 내장 음성인식. 결과는 입력칸에만 넣고, 방문자가 확인한 뒤 직접 보냅니다.
+    const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    let rec: any = null;
+    if (SR) {
+      mic.hidden = false;
+      const basePh = input.placeholder;
+      input.placeholder = basePh + ' (🎤 누르고 말해도 됩니다)';
+      const idle = () => {
+        mic.classList.remove('on');
+        mic.setAttribute('aria-pressed', 'false');
+        mic.setAttribute('aria-label', '말로 질문하기');
+        mic.title = '말로 질문하기';
+      };
+      mic.addEventListener('click', () => {
+        if (rec) { rec.stop(); return; }
+        if (input.disabled) return;
+        const r = new SR();
+        r.lang = 'ko-KR';
+        r.interimResults = true;
+        r.continuous = false;
+        r.maxAlternatives = 1;
+        const before = input.value.trim() ? input.value.trim() + ' ' : '';
+        r.onresult = (ev: any) => {
+          let t = '';
+          for (let i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript;
+          input.value = (before + t).slice(0, input.maxLength);
+        };
+        r.onerror = (ev: any) => {
+          if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
+            input.placeholder = '마이크 사용이 허용되지 않았습니다. 브라우저 설정에서 마이크를 허용하거나 글로 적어 주세요.';
+          } else if (ev.error === 'no-speech') {
+            input.placeholder = '말소리가 들리지 않았습니다. 🎤를 다시 누르고 말씀해 주세요.';
+          }
+        };
+        r.onend = () => { rec = null; idle(); input.focus(); };
+        try {
+          r.start();
+          rec = r;
+          mic.classList.add('on');
+          mic.setAttribute('aria-pressed', 'true');
+          mic.setAttribute('aria-label', '듣는 중입니다. 누르면 멈춥니다');
+          mic.title = '듣는 중… 누르면 멈춥니다';
+        } catch { rec = null; idle(); }
+      });
+    }
+
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (rec) { try { rec.abort(); } catch {} }
       const text = input.value.trim();
       if (!text) return;
       if (dailyDone) return;
@@ -431,6 +480,10 @@ const show = Boolean(endpoint) || demo;
     background: var(--c-gold); color: var(--c-deep); }
   .chat-form button:hover { filter: brightness(1.05); }
   .chat-form button:disabled { opacity: 0.6; cursor: wait; }
+  .chat-form .chat-mic { padding: 0 12px; font-size: 20px; line-height: 1; background: var(--c-bot); color: var(--c-deep); border: 1px solid var(--c-line); }
+  .chat-form .chat-mic[hidden] { display: none; }
+  .chat-form .chat-mic.on { background: #c0392b; border-color: #c0392b; animation: chat-mic-pulse 1.2s ease-in-out infinite; }
+  @keyframes chat-mic-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgb(192 57 43 / 0.5); } 50% { box-shadow: 0 0 0 6px rgb(192 57 43 / 0); } }
   .chat-note { margin: 0; padding: 0 var(--gutter) 10px; font-size: 11.5px; line-height: 1.5; color: #7b847f; background: var(--c-paper); text-align: center; }
   .chat-note a { color: inherit; }
   .chat-safe { display: block; color: var(--c-deep2); font-weight: 700; font-size: 12px; margin-bottom: 2px; }
