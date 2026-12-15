@@ -33,14 +33,15 @@ API 키는 이 서버에만 숨겨 두고, 홈페이지에는 드러나지 않�
 
 - 정적 지식: `src/knowledge.ts` (분야별 공개 기준 요약, 지금도 그대로 동작)
 - 위키 검색: `src/rag.ts` (질문 → 임베딩 → Vectorize topK 5, 유사도 0.45 미만 제외)
-- 검색 자료 파일: `data/rag-batch-001.json` (1차 10건, 19개 조각) · `data/rag-batch-002.json` (2차 15건, 27개 조각) — 합계 46개 조각
+- 검색 자료 파일: `data/rag-batch-001.json` (1차 10건, 19개 조각) · `data/rag-batch-002.json` (2차 15건, 27개 조각) · `data/rag-batch-003.json` (3차 15건, 30개 조각) — 합계 76개 조각
 - 자동 적재: `src/wiki-loader.ts` — 배포 뒤 첫 질문이 들어오면 Worker가 바뀐 묶음만 스스로
   임베딩해 Vectorize에 넣습니다. API 토큰이 필요 없습니다. 적재 기록은 KV(`rag:` 키)에 남습니다.
 - 새 묶음 추가: `data/rag-batch-00N.json`을 만들고 `src/wiki-data.ts`에 import 한 줄과 목록 한 줄을
   더한 뒤 main에 반영하면 됩니다. 지문(hash)이 바뀐 묶음만 다시 임베딩하므로 기존 묶음을 또 넣지 않습니다.
   `scripts/ingest-rag.mjs`는 토큰으로 직접 넣고 싶을 때 쓰는 예비 수단입니다.
-- 2차분(`rag-batch-002`)은 위키 15건을 재가공한 27개 조각이며, 배포 후 첫 질문에서 자동 적재됩니다.
-  토큰으로 직접 넣으려면 `node scripts/ingest-rag.mjs --file data/rag-batch-002.json` 을 실행합니다.
+- 2차분(`rag-batch-002`)은 위키 15건을 재가공한 27개 조각, 3차분(`rag-batch-003`)은 15건을 재가공한 30개 조각이며,
+  배포 후 첫 질문에서 자동 적재됩니다. 토큰으로 직접 넣으려면
+  `node scripts/ingest-rag.mjs --file data/rag-batch-003.json` 을 실행합니다.
 
 `AI`·`VECTORIZE` 바인딩이 없거나, 임베딩·검색이 실패하거나, 2.5초 안에 응답이 없으면
 **조용히 빈 문자열로 폴백**합니다. 이때는 기존 `knowledge.ts` 정적 지식만으로 답합니다.

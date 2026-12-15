@@ -32,3 +32,20 @@ index_name = "busansanjae-wiki"
 enabled = true
 invocation_logs = true
 persist = true
+
+# ── 프리뷰(비프로덕션 브랜치) 설정 ──────────────────────────────
+# Cloudflare Workers Builds 는 main 이 아닌 브랜치의 푸시마다 프리뷰 명령인
+# `npx wrangler preview` 를 실행합니다. 이 명령은 설정에 previews 블록이 없으면
+# "Your Wrangler configuration is missing a `previews` block" 으로 즉시 실패합니다.
+# 그래서 PR #13·#14·#15 의 'Workers Builds: busansanjae-chat' 체크가 모두 빨간불이었습니다.
+#
+# 여기에는 프리뷰 전용 값만 둡니다. 운영 KV(DAILY)·Vectorize(VECTORIZE)는 프리뷰가
+# 운영 데이터를 건드리지 않도록 일부러 연결하지 않았습니다. 따라서 프리뷰 URL 은
+# 빌드·배포 검증용이고, 챗봇 응답·질문 횟수 집계는 그 URL 에서 동작하지 않습니다.
+# 프리뷰를 실제로 시험하려면 프리뷰 전용 KV 네임스페이스와 Vectorize 인덱스를
+# 만들어 아래 previews 블록에 연결하면 됩니다.
+[previews.vars]
+ALLOWED_ORIGIN = "https://busansanjaenomusa.github.io"
+
+[previews.ai]
+binding = "AI"
