@@ -3,6 +3,7 @@
 // 배포 뒤 첫 질문이 들어올 때 Worker가 바뀐 묶음만 스스로 임베딩해 Vectorize에 넣습니다(wiki-loader.ts).
 import batch001 from "../data/rag-batch-001.json";
 import batch002 from "../data/rag-batch-002.json";
+import batch003 from "../data/rag-batch-003.json";
 
 export type WikiChunk = {
   id: string;
@@ -18,4 +19,5 @@ export type WikiChunk = {
 export const WIKI_BATCHES: { name: string; chunks: WikiChunk[] }[] = [
   { name: "rag-batch-001", chunks: batch001 as WikiChunk[] },
   { name: "rag-batch-002", chunks: batch002 as WikiChunk[] },
+  { name: "rag-batch-003", chunks: batch003 as WikiChunk[] },
 ];
