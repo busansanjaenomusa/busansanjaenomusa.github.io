@@ -62,4 +62,4 @@
 - 파일: `worker/data/rag-batch-011.json`
 - ID 시작: wage-083~, jaehae-089~, gongmu-033~, budang-038~, goerop-032~, silup-027~
 - 누적: 기존 272조각 + 24조각 = 296조각 (무료 한도 약 4,800조각의 약 6.2%)
-- PR 순서: #22(batch-009 법령 수정) · 이번 배치 PR(batch-010) 머지 후 Cloudflare Vectorize(`busansanjae-wiki`) 적재·배포
+- PR 순서: #22(batch-009 법령 수정) · #23(batch-010) 머지 후 Cloudflare Vectorize(`busansanjae-wiki`) 적재·배포
