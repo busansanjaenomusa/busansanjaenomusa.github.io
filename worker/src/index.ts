@@ -212,10 +212,12 @@ export default {
     const knowledge = pickKnowledge(recentUserText);
 
     // 위키 검색(RAG). 바인딩이 없거나 실패하면 빈 문자열이 오고, 그때는 위 정적 지식만 씁니다.
-    const lastUser = turns.filter((t) => t.role === "user").slice(-1)[0]?.content ?? "";
+    const userTexts = turns.filter((t) => t.role === "user").map((t) => t.content);
+    const lastUser = userTexts.at(-1) ?? "";
+    const previousUser = userTexts.at(-2) ?? "";
     let wiki = "";
     try {
-      wiki = await retrieveWikiContext(lastUser, env);
+      wiki = await retrieveWikiContext(lastUser, env, previousUser);
     } catch (err) {
       console.error("rag_unhandled", err instanceof Error ? err.message : "unknown");
     }

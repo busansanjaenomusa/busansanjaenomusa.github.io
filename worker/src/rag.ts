@@ -11,10 +11,10 @@ export type RagBindings = {
 };
 
 const EMBED_MODEL = "@cf/baai/bge-m3";
-const TOP_K = 5; // 검색할 조각 수
+const TOP_K = 8; // 검색할 조각 수
 const MIN_SCORE = 0.45; // 이보다 낮은 유사도는 버립니다(코사인 유사도)
-const MAX_CONTEXT_CHARS = 4500; // 프롬프트에 넣는 참고 자료 전체 길이 상한
-const TIMEOUT_MS = 2500; // 바인딩 응답이 늦으면 기다리지 않고 폴백
+const MAX_CONTEXT_CHARS = 7000; // 프롬프트에 넣는 참고 자료 전체 길이 상한
+const TIMEOUT_MS = 4000; // 바인딩 응답이 늦으면 기다리지 않고 폴백
 
 type ChunkMetadata = {
   topic?: string;
@@ -63,22 +63,25 @@ function formatChunk(metadata: ChunkMetadata): string {
 
 /**
  * 질문에 맞는 위키 조각을 찾아 참고 자료 문단으로 만듭니다.
+ * "그럼 일용직은요?" 같은 이어지는 질문도 찾을 수 있게, 바로 앞 질문을 붙인 문장으로도 한 번 더 찾습니다.
  * 실패하거나 쓸 만한 조각이 없으면 빈 문자열입니다.
  */
-export async function retrieveWikiContext(question: string, env: RagBindings): Promise<string> {
+export async function retrieveWikiContext(question: string, env: RagBindings, previousQuestion = ""): Promise<string> {
   const text = question.replace(/\s+/g, " ").trim();
   if (!text) return "";
+  const previous = previousQuestion.replace(/\s+/g, " ").trim();
+  const queries = [text.slice(0, 800)];
+  if (previous) queries.push(`${previous.slice(0, 400)} ${text.slice(0, 400)}`);
   if (!env.AI || !env.VECTORIZE) return "";
 
-  let vector: number[] | undefined;
+  let vectors: number[][] = [];
   try {
-    const embedded = await withTimeout(env.AI.run(EMBED_MODEL, { text: [text.slice(0, 800)] }), TIMEOUT_MS);
-    const first = (embedded as { data?: number[][] })?.data?.[0];
-    if (!Array.isArray(first) || first.length === 0) {
+    const embedded = await withTimeout(env.AI.run(EMBED_MODEL, { text: queries }), TIMEOUT_MS);
+    vectors = ((embedded as { data?: number[][] })?.data ?? []).filter((v) => Array.isArray(v) && v.length > 0);
+    if (vectors.length === 0) {
       console.error("rag_embed_empty");
       return "";
     }
-    vector = first;
   } catch (err) {
     console.error("rag_embed_error", err instanceof Error ? err.message : "unknown");
     return "";
@@ -86,11 +89,19 @@ export async function retrieveWikiContext(question: string, env: RagBindings): P
 
   let matches: VectorizeMatch[] = [];
   try {
-    const result = await withTimeout(
-      env.VECTORIZE.query(vector, { topK: TOP_K, returnMetadata: "all", returnValues: false }),
+    const index = env.VECTORIZE;
+    const results = await withTimeout(
+      Promise.all(vectors.map((v) => index.query(v, { topK: TOP_K, returnMetadata: "all", returnValues: false }))),
       TIMEOUT_MS,
     );
-    matches = (result?.matches ?? []).filter((m) => typeof m.score === "number" && m.score >= MIN_SCORE);
+    // 두 검색에 모두 나온 조각은 높은 점수 하나만 남기고, 점수 순으로 TOP_K개를 고릅니다.
+    const best = new Map<string, VectorizeMatch>();
+    for (const m of results.flatMap((r) => r?.matches ?? [])) {
+      if (typeof m.score !== "number" || m.score < MIN_SCORE) continue;
+      const kept = best.get(m.id);
+      if (!kept || m.score > kept.score) best.set(m.id, m);
+    }
+    matches = [...best.values()].sort((a, b) => b.score - a.score).slice(0, TOP_K);
   } catch (err) {
     console.error("rag_query_error", err instanceof Error ? err.message : "unknown");
     return "";
@@ -107,7 +118,7 @@ export async function retrieveWikiContext(question: string, env: RagBindings): P
     if (!block) continue;
     if (seen.has(block)) continue;
     seen.add(block);
-    if (used + block.length > MAX_CONTEXT_CHARS) break;
+    if (used + block.length > MAX_CONTEXT_CHARS) continue; // 긴 조각 하나 때문에 뒤의 짧은 조각까지 버리지 않습니다
     parts.push(block);
     used += block.length;
   }
@@ -115,9 +126,10 @@ export async function retrieveWikiContext(question: string, env: RagBindings): P
 
   return [
     "## 위키 참고 자료 (사무소가 정리한 공개 기준 요약)",
-    "아래는 방문자의 질문과 관련해 검색된 자료입니다. 사실관계가 맞을 때만 근거로 쓰고,",
-    "질문과 관계없는 내용은 쓰지 않습니다. 여기에 없는 금액·기한·조문 번호·사건번호는",
-    "지어내지 말고 상담에서 확인해 드린다고 안내합니다. 개별 사건의 결론을 약속하지 않습니다.",
+    "아래는 방문자의 질문과 비슷한 자료를 검색한 것입니다. 질문에 맞는 자료가 있으면 그 핵심 결론을",
+    "답의 중심에 놓고 분명하게 설명합니다. 질문과 관계없는 자료는 쓰지 않고, 자료가 있다는 말도 하지 않습니다.",
+    "이 자료와 기준 자료 어디에도 없는 금액·기한·조문 번호·사건번호는 지어내지 않습니다.",
+    "개별 사건의 결론을 약속하지 않습니다.",
     "",
     parts.join("\n\n"),
   ].join("\n");
