@@ -30,8 +30,13 @@ function chunkText(c: WikiChunk): string {
   return lines.join("\n");
 }
 
+/** 지금 배포된 조각 전체의 지문. KV의 rag:all 값과 같으면 적재가 끝난 상태입니다. */
+export async function wikiHash(): Promise<string> {
+  return sha256(VERSION + JSON.stringify(WIKI_BATCHES));
+}
+
 // 방문자에게 보여 줄 수 있는 필드만 메타데이터로 둡니다(출처 경로 등은 넣지 않음).
-function chunkMetadata(c: WikiChunk, batch: string): Record<string, string> {
+export function chunkMetadata(c: WikiChunk, batch: string): Record<string, string> {
   return {
     batch,
     category: c.category ?? "",
@@ -61,7 +66,7 @@ async function loadBatch(env: Required<Pick<LoaderEnv, "AI" | "VECTORIZE">>, nam
 export async function syncWiki(env: LoaderEnv): Promise<void> {
   if (!env.AI || !env.VECTORIZE) return;
   try {
-    const allHash = await sha256(VERSION + JSON.stringify(WIKI_BATCHES));
+    const allHash = await wikiHash();
     if (syncedHash === allHash) return;
     if ((await env.DAILY.get("rag:all")) === allHash) {
       syncedHash = allHash;

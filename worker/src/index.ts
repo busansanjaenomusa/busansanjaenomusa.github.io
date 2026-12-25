@@ -2,6 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { SYSTEM_PROMPT } from "./prompt";
 import { pickKnowledge } from "./knowledge";
 import { retrieveWikiContext } from "./rag";
+import { handleRagCheck } from "./rag-check";
 import { syncWiki } from "./wiki-loader";
 
 interface Env {
@@ -180,6 +181,11 @@ export default {
     const headers = cors(env, origin);
 
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
+    // 공개 자료가 검색 저장소에 제대로 들어 있는지 보는 읽기 전용 점검 주소입니다. 상담 내용과는 관계가 없습니다.
+    if (request.method === "GET" && new URL(request.url).pathname === "/rag-check") {
+      const result = await handleRagCheck(new URL(request.url), env, ctx);
+      return json(result.body, result.status, headers);
+    }
     if (request.method !== "POST") return json({ error: "POST만 받습니다." }, 405, headers);
     if (origin !== env.ALLOWED_ORIGIN) return json({ error: "허용되지 않은 출처입니다." }, 403, headers);
 
