@@ -5,7 +5,8 @@ import ToolCard from '../components/ToolCard.astro';
 import { SITE } from '../data/site';
 import { ALL_TOOLS, FEATURED } from '../data/calculators';
 import { getPosts } from '../data/posts';
-import { categoryImage, CATEGORIES } from '../data/categories';
+import { CATEGORIES } from '../data/categories';
+import { AREAS, areaImage } from '../data/areas';
 import { PHOTOS } from '../data/photos';
 import Channels from '../components/Channels.astro';
 import Mascot from '../components/Mascot.astro';
@@ -17,9 +18,9 @@ const featured = FEATURED.map((t) => ALL_TOOLS.find((x) => x.title === t)!).filt
 <Base>
   <section class="hero">
     <div class="wrap">
-      <p class="eyebrow">부산 공인노무사 · 산재·임금 전문</p>
-      <h1>산재와 임금문제<br />같은 눈높이에서, 차근차근 같이 봅니다.</h1>
-      <p class="lead">부산 공인노무사 신명석입니다. 산재·직업병, 공무상 재해, 임금체불·퇴직금 문제로 찾아오시는 근로자분의 상담은 무료입니다.</p>
+      <p class="eyebrow">부산 공인노무사 신명석</p>
+      <h1><span class="nb">{AREAS[0].menu} · {AREAS[1].menu} ·</span>{' '}<span class="nb">{AREAS[2].menu} · {AREAS[3].menu}</span><br />같은 눈높이에서, 차근차근 같이 봅니다.</h1>
+      <p class="lead">밀린 월급과 퇴직금, 갑작스러운 해고, 일하다 다친 사고와 직업병, 공무원의 공무상 재해로 찾아오시는 근로자분의 상담은 무료입니다.</p>
       <div class="actions">
         <a class="btn primary" href={SITE.telHref}>전화 상담 {SITE.tel}</a>
         {chatOn && <button type="button" class="btn" data-chat-open>💬 AI에게 바로 묻기</button>}
@@ -29,13 +30,11 @@ const featured = FEATURED.map((t) => ALL_TOOLS.find((x) => x.title === t)!).filt
     </div>
   </section>
 
-  <div class="trust">
-    <div class="wrap trust-row">
-      <div class="trust-item"><strong>근로자 무료 상담</strong><span>산재·직업병, 공무상 재해, 임금체불·퇴직금</span></div>
-      <div class="trust-item"><strong>무료 계산기 {ALL_TOOLS.length}개</strong><span>평균임금·휴업급여·퇴직금 등 바로 계산</span></div>
-      <div class="trust-item"><strong>서류부터 함께</strong><span>소견서·계약서 검토부터 심사·재심사 청구까지</span></div>
+  <nav class="trust" aria-label="상담 분야 바로가기">
+    <div class="wrap trust-row four">
+      {AREAS.map((a) => <a class="trust-item" href={a.href}><strong>{a.menu}</strong><span>{a.line}</span></a>)}
     </div>
-  </div>
+  </nav>
 
   {chatOn && (
     <section class="section ai-ask" aria-labelledby="ai-ask-title">
@@ -47,25 +46,38 @@ const featured = FEATURED.map((t) => ALL_TOOLS.find((x) => x.title === t)!).filt
         <div class="ai-ask-copy">
           <p class="eyebrow">AI 상담 도우미</p>
           <h2 id="ai-ask-title" class="title">궁금한 건 지금 바로 AI에게 물어보세요</h2>
-          <p>산재, 임금체불·퇴직금, 부당해고에 대해 24시간 일반적인 안내를 드립니다. 사건 검토가 필요하면 노무사가 직접 상담해 드립니다.</p>
-          <p class="ai-ask-trust"><strong>미국 Anthropic사의 AI ‘Claude’</strong>를 바탕으로, 20년 경력의 노무사가 산재·임금체불 상담에 맞춰 system prompting(시스템 프롬프팅)을 하고 법령·고용노동부 공식 기준 자료를 정리해 넣었습니다. 일반 AI 챗봇보다 산재·임금체불 질문에 더 정확히 답하도록 다듬은 상담 도우미입니다.</p>
+          <p>임금체불, 해고, 산재, 공무상재해에 대해 24시간 일반적인 안내를 드립니다. 사건 검토가 필요하면 노무사가 직접 상담해 드립니다.</p>
+          <p class="ai-ask-trust"><strong>미국 Anthropic사의 AI ‘Claude’</strong>를 바탕으로, 20년 경력의 노무사가 네 분야 상담에 맞춰 system prompting(시스템 프롬프팅)을 하고 법령·고용노동부 공식 기준 자료를 정리해 넣었습니다. 네 분야의 노동 상담 질문에 더 정확히 답하도록 다듬은 상담 도우미입니다.</p>
           <p class="ai-ask-safe">🔒 이 홈페이지는 상담 대화 내용을 저장하지 않습니다</p>
         </div>
         <div class="ai-ask-try">
           <button type="button" class="ai-ask-input" data-chat-open>
-            <span>예: 출퇴근길 사고도 산재가 되나요?</span>
+            <span>예: 문자로 해고 통보를 받았어요</span>
             <strong>질문하기</strong>
           </button>
           <ul class="ai-ask-chips">
-            <li><button type="button" data-chat-open data-q="출퇴근길 사고도 산재가 되나요?">출퇴근길 사고도 산재?</button></li>
-            <li><button type="button" data-chat-open data-q="퇴직금은 어떻게 계산하나요?">퇴직금 계산 방법</button></li>
-            <li><button type="button" data-chat-open data-q="월급이 밀렸을 때 어떻게 해야 하나요?">월급이 밀렸어요</button></li>
-            <li><button type="button" data-chat-open data-q="산재 신청은 어떤 순서로 하나요?">산재 신청 순서</button></li>
+            {AREAS.map((a) => <li><button type="button" data-chat-open data-q={a.ask}>{a.askLabel}</button></li>)}
           </ul>
         </div>
       </div>
     </section>
   )}
+
+  <section class="section deep" id="areas">
+    <div class="wrap">
+      <div class="section-head"><div><p class="eyebrow">Practice areas</p><h2 class="title">네 가지 일을 돕습니다</h2></div></div>
+      <div class="areas four">
+        {AREAS.map((a) => (
+          <div class="area-card">
+            <img src={areaImage(a)} alt="" width="1200" height="800" loading="lazy" decoding="async" />
+            <h3>{a.category}</h3>
+            <ul>{a.does.map((d) => <li>{d}</li>)}</ul>
+            <a class="area-more" href={a.href}>{a.menu} 안내 보기 →</a>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
 
   <Channels />
 
@@ -88,8 +100,8 @@ const featured = FEATURED.map((t) => ALL_TOOLS.find((x) => x.title === t)!).filt
         <a class="more" href="/posts/">전체 글 보기</a>
       </div>
       <ul class="photo-tiles">
-        {CATEGORIES.map((c, i) => (
-          <li class={i === 0 ? 'big' : ''}>
+        {CATEGORIES.map((c) => (
+          <li>
             <a href={`/posts/category/${c.slug}/`}>
               <img src={c.image} alt="" width="1200" height="800" loading="lazy" decoding="async" />
               <span>{c.name}</span>
@@ -107,41 +119,6 @@ const featured = FEATURED.map((t) => ALL_TOOLS.find((x) => x.title === t)!).filt
         <a class="more" href="/posts/">전체 글 보기</a>
       </div>
       <PostList posts={latest} empty="곧 첫 글이 올라옵니다." />
-    </div>
-  </section>
-
-  <section class="section deep" id="areas">
-    <div class="wrap">
-      <div class="section-head"><div><p class="eyebrow">Practice areas</p><h2 class="title">이런 일을 돕습니다</h2></div></div>
-      <div class="areas">
-        <div class="area-card">
-          <img src={categoryImage('산재·직업병')} alt="" width="1200" height="800" loading="lazy" decoding="async" />
-          <h3>산재</h3>
-          <ul>
-            <li>업무상 사고와 직업병 산재 신청</li>
-            <li>휴업급여·장해급여 청구와 금액 검산</li>
-            <li>불승인, 낮은 장해등급에 대한 심사·재심사 청구</li>
-          </ul>
-        </div>
-        <div class="area-card">
-          <img src={categoryImage('임금체불·퇴직금')} alt="" width="1200" height="800" loading="lazy" decoding="async" />
-          <h3>임금체불·퇴직금</h3>
-          <ul>
-            <li>밀린 월급·수당 노동청 진정</li>
-            <li>퇴직금 청구</li>
-            <li>3.3% 프리랜서의 근로자성 판단</li>
-          </ul>
-        </div>
-        <div class="area-card">
-          <img src={categoryImage('공무상 재해')} alt="" width="1200" height="800" loading="lazy" decoding="async" />
-          <h3>공무상 재해</h3>
-          <ul>
-            <li>퇴직 공무원 장해급여 청구</li>
-            <li>장해진단서(소견서)와 장해등급 준비</li>
-            <li>공단 결정 금액 검산</li>
-          </ul>
-        </div>
-      </div>
     </div>
   </section>
 
@@ -165,9 +142,10 @@ const featured = FEATURED.map((t) => ALL_TOOLS.find((x) => x.title === t)!).filt
         <p class="muted">상담 전에 챙겨 두시면 좋은 것</p>
         <ul>
           <li>근로계약서, 급여명세서, 통장 입금 내역</li>
+          <li>해고 통보 문자·문서, 사직서를 요구받은 기록</li>
           <li>출퇴근 기록, 업무 지시 문자·메신저</li>
           <li>진단서, 진료기록, 영상자료(MRI 등)</li>
-          <li>공단·노동청에서 받은 통지서</li>
+          <li>공단·노동청·인사혁신처에서 받은 통지서</li>
         </ul>
         <p class="muted">없는 서류가 있어도 괜찮습니다. 상담하면서 무엇을 어디서 받으면 되는지 함께 정리해 드립니다.</p>
       </div>

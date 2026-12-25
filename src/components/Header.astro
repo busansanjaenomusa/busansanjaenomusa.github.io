@@ -1,13 +1,18 @@
 ---
 import { SITE } from '../data/site';
+import { AREAS, type Area } from '../data/areas';
+import { categorySlug } from '../data/categories';
 const path = Astro.url.pathname;
 const is = (p: string) => (p === '/' ? path === '/' : path.startsWith(p));
 const links = [
-  { href: '/posts/', label: '글' },
   { href: '/calculators/', label: '계산기·서식' },
+  { href: '/posts/', label: '글' },
   { href: '/about/', label: '소개' },
   { href: '/search/', label: '검색' },
 ];
+// 분야 메뉴: 해고는 전용 안내 쪽과 해고 글 모음 둘 다에서 켜집니다.
+const areaOn = (a: Area) => is(a.href) || path.startsWith(`/posts/category/${categorySlug(a.category)}/`);
+const postsOn = path.startsWith('/posts/') && !AREAS.some(areaOn);
 ---
 <a class="skip" href="#main">본문으로 건너뛰기</a>
 <header class="site-header">
@@ -17,8 +22,10 @@ const links = [
       <span>공인노무사 신명석 · {SITE.firm}</span>
     </a>
     <nav class="nav" aria-label="주 메뉴">
-      {links.map((l) => <a href={l.href} aria-current={is(l.href) ? 'page' : undefined}>{l.label}</a>)}
-      <a class="cta" href="/counsel/">상담하기</a>
+      {AREAS.map((a) => <a class="area" href={a.href} aria-current={areaOn(a) ? 'page' : undefined}>{a.menu}</a>)}
+      <span class="nav-sep" aria-hidden="true"></span>
+      {links.map((l) => <a href={l.href} aria-current={(l.href === '/posts/' ? postsOn : is(l.href)) ? 'page' : undefined}>{l.label}</a>)}
     </nav>
+    <a class="nav-cta" href="/counsel/">상담하기</a>
   </div>
 </header>

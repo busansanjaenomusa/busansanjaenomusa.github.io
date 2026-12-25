@@ -1,0 +1,27 @@
+---
+import ToolCard from './ToolCard.astro';
+import { DISMISSAL_FORM, DISMISSAL_PAGE, DISMISSAL_PROMISE, type Area } from '../data/areas';
+import { toolsForCategory } from '../data/calculators';
+import { SITE } from '../data/site';
+interface Props { area: Area }
+const { area } = Astro.props;
+const tools = toolsForCategory(area.category).slice(0, 2);
+const dismissal = area.key === 'dismissal';
+---
+<section class="area-intro">
+  <h2 class="title">{area.title}</h2>
+  <p>{area.lead}</p>
+  <div class="area-cols">
+    <div><h3>이런 일을 돕습니다</h3><ul>{area.does.map((d) => <li>{d}</li>)}</ul></div>
+    <div><h3>상담 전에 있으면 좋은 자료</h3><ul>{area.prepare.map((d) => <li>{d}</li>)}</ul></div>
+  </div>
+  {dismissal && (
+    <a class="route-card" href={DISMISSAL_PAGE}><strong>{DISMISSAL_PROMISE.join(' ')}</strong><span>보수표와 맡지 못하는 경우를 부당해고 사건 안내에서 먼저 확인하세요. →</span></a>
+  )}
+  <div class="actions">
+    <a class="btn primary" href={SITE.telHref}>전화 상담 {SITE.tel}</a>
+    <a class="btn" href={dismissal ? DISMISSAL_FORM : '/counsel/'}>{dismissal ? '부당해고 질문지 쓰기' : '온라인 상담 신청'}</a>
+    <button type="button" class="btn" data-chat-open data-q={area.ask}>AI에게 먼저 묻기</button>
+  </div>
+  {tools.length > 0 && <div class="grid">{tools.map((t) => <ToolCard tool={t} />)}</div>}
+</section>

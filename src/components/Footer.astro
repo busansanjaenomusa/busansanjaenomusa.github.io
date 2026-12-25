@@ -1,5 +1,6 @@
 ---
 import { SITE } from '../data/site';
+import { AREAS } from '../data/areas';
 import ChannelIcon from './ChannelIcon.astro';
 const year = new Date().getFullYear();
 const links = [
@@ -10,11 +11,17 @@ const links = [
 ];
 ---
 <footer class="site-footer">
+  <div class="wrap">
+    <nav class="footer-areas" aria-label="상담 분야">
+      {AREAS.map((a) => <a href={a.href}><strong>{a.menu}</strong><span>{a.line}</span></a>)}
+    </nav>
+  </div>
   <div class="wrap cols">
     <div>
       <p><strong>{SITE.firm}</strong> · 공인노무사 신명석</p>
       <p>{SITE.address} {SITE.addressDetail}</p>
       <p>전화 <a href={SITE.telHref}>{SITE.tel}</a> · 메일 <a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+      <p><a href="/about/">소개</a> · <a href="/posts/">글</a> · <a href="/calculators/">계산기·서식</a> · <a href="/search/">검색</a></p>
       <p><a href="/counsel/">상담 신청</a> · <a href="/privacy/"><strong>개인정보 처리방침</strong></a></p>
       <p>© {year} {SITE.firm}</p>
     </div>
