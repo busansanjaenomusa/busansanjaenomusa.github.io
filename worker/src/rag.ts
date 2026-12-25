@@ -10,9 +10,9 @@ export type RagBindings = {
   VECTORIZE?: VectorizeIndex;
 };
 
-const EMBED_MODEL = "@cf/baai/bge-m3";
-const TOP_K = 8; // 검색할 조각 수
-const MIN_SCORE = 0.45; // 이보다 낮은 유사도는 버립니다(코사인 유사도)
+export const EMBED_MODEL = "@cf/baai/bge-m3";
+export const TOP_K = 8; // 검색할 조각 수
+export const MIN_SCORE = 0.45; // 이보다 낮은 유사도는 버립니다(코사인 유사도)
 const MAX_CONTEXT_CHARS = 7000; // 프롬프트에 넣는 참고 자료 전체 길이 상한
 const TIMEOUT_MS = 4000; // 바인딩 응답이 늦으면 기다리지 않고 폴백
 
