@@ -134,7 +134,9 @@ async function handleCounsel(body: unknown, request: Request, env: Env, headers:
     return json({ error: "오늘은 상담 신청을 이미 여러 번 남기셨습니다. 급하시면 전화 051-832-7227로 연락해 주세요." }, 429, headers);
   }
 
-  const text = [content, time ? `[연락 가능 시간] ${time}` : "", "[홈페이지 AI 상담 창에서 접수]"].filter(Boolean).join("\n\n");
+  // 부당해고 질문지(/dismissal/questionnaire/)에서 온 신청은 어디서 왔는지 알 수 있게 적습니다.
+  const from = b.source === "dismissal" ? "[홈페이지 부당해고 질문지에서 접수]" : "[홈페이지 AI 상담 창에서 접수]";
+  const text = [content, time ? `[연락 가능 시간] ${time}` : "", from].filter(Boolean).join("\n\n");
   const form = new URLSearchParams();
   form.set("entry.554916552", name);
   form.set("entry.1195509886", contact);

@@ -1,0 +1,167 @@
+---
+import Base from '../../layouts/Base.astro';
+import { SITE, abs } from '../../data/site';
+import { DISMISSAL_FORM, DISMISSAL_PAGE, DISMISSAL_PROMISE } from '../../data/areas';
+
+// 챗봇 창의 상담 신청서와 같은 길(중계 서버 → Google 설문지 → 접수 메일)로 보냅니다.
+// 상담 분야는 '부당해고·괴롭힘'으로 고정되어 메일 제목이 [상담 접수] 부당해고·괴롭힘 - 이름 으로 옵니다.
+const counselUrl = SITE.chatEndpoint ? new URL('/counsel', SITE.chatEndpoint).href : '';
+const breadcrumb = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: '홈', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: '부당해고 사건 안내', item: abs(DISMISSAL_PAGE) },
+    { '@type': 'ListItem', position: 3, name: '첫 상담 질문지', item: abs(DISMISSAL_FORM) },
+  ],
+};
+---
+<Base title="부당해고 첫 상담 질문지" description="해고된 날, 직원 수, 해고를 알린 방법처럼 부당해고 사건 검토에 필요한 것만 적어 보내는 온라인 질문지입니다. 근로자 상담은 무료입니다." jsonld={[breadcrumb]} chat={false}>
+  <div class="read article-head">
+    <p class="post-meta"><a href={DISMISSAL_PAGE}>부당해고 사건 안내</a></p>
+    <h1>부당해고 첫 상담 질문지</h1>
+    <p class="summary">아는 만큼만 적으시면 됩니다. 노무사가 직접 읽고, 고르신 방법으로 연락드립니다. 근로자 상담은 무료입니다.</p>
+    <p class="deadline"><strong>구제신청은 해고된 날부터 3개월 안에 해야 합니다.</strong> 날짜가 가까우면 먼저 전화해 주세요. <a href={SITE.telHref}>{SITE.tel}</a></p>
+    <p class="form-warn">주민등록번호, 계좌번호, 병명, 노동조합 활동은 적지 마세요. 증거 파일도 아직 보내지 않으셔도 됩니다.</p>
+
+    <form class="qform" data-url={counselUrl}>
+      <fieldset>
+        <legend>1. 해고 상황</legend>
+        <div class="q"><span class="q-label" id="q-state">지금 어떤 상황인가요? <em>필수</em></span>
+          <div class="opts" role="radiogroup" aria-labelledby="q-state">
+            <label><input type="radio" name="state" value="이미 해고됐다" required /> 이미 해고됐다</label>
+            <label><input type="radio" name="state" value="해고 날짜를 통보받았다" /> 해고 날짜를 통보받았다</label>
+            <label><input type="radio" name="state" value="사직서를 쓰라고 한다" /> 사직서를 쓰라고 한다</label>
+          </div>
+        </div>
+        <label class="q">해고된 날 또는 해고 예정일<input type="date" name="date" /><small>정확하지 않으면 비슷한 날짜를 고르고 아래에 “정확하지 않음”이라고 적어 주세요.</small></label>
+        <label class="q">해고를 어떻게 알렸나요? <em>필수</em>
+          <select name="notice" required>
+            <option value="">골라 주세요</option>
+            <option>종이 문서</option><option>문자·카카오톡</option><option>메일</option><option>말로만</option><option>아직 정식 통보는 없음</option>
+          </select>
+        </label>
+        <div class="q"><span class="q-label" id="q-size">함께 일한 사람 수 <em>필수</em></span>
+          <div class="opts" role="radiogroup" aria-labelledby="q-size">
+            <label><input type="radio" name="size" value="5명 이상" required /> 5명 이상</label>
+            <label><input type="radio" name="size" value="5명 미만" /> 5명 미만</label>
+            <label><input type="radio" name="size" value="모름" /> 모름</label>
+          </div>
+          <small>아르바이트와 계약직도 함께 셉니다.</small>
+        </div>
+        <div class="q"><span class="q-label" id="q-signed">사직서나 합의서에 서명했나요? <em>필수</em></span>
+          <div class="opts" role="radiogroup" aria-labelledby="q-signed">
+            <label><input type="radio" name="signed" value="서명하지 않았다" required /> 서명하지 않았다</label>
+            <label><input type="radio" name="signed" value="서명했다" /> 서명했다</label>
+            <label><input type="radio" name="signed" value="요구받고 있다" /> 요구받고 있다</label>
+          </div>
+        </div>
+        <label class="q">회사가 말한 이유와 있었던 일 <em>필수</em>
+          <textarea name="story" rows="7" minlength="10" maxlength="1100" required placeholder="예: 12월 3일 팀장이 '내일부터 나오지 말라'고 말했습니다. 이유는 매출이 줄었다는 것이었습니다."></textarea>
+          <small>들은 말은 그대로, 날짜순으로 다섯 줄 안팎이면 충분합니다. (1,100자까지)</small>
+        </label>
+      </fieldset>
+
+      <fieldset>
+        <legend>2. 회사와 근로조건 <span>모두 선택</span></legend>
+        <label class="q">회사 이름<input name="company" maxlength="40" autocomplete="off" /><small>저희 사무소의 자문사인지 미리 확인하는 데 씁니다.</small></label>
+        <label class="q">일한 곳(시·구)<input name="region" maxlength="60" placeholder="예: 부산 사상구" /></label>
+        <div class="two">
+          <label class="q">일한 기간<input name="period" maxlength="40" placeholder="예: 2024년 3월부터" /></label>
+          <label class="q">월급(세금 떼기 전)<input name="wage" maxlength="30" placeholder="예: 약 280만 원" /></label>
+          <label class="q">계약 형태
+            <select name="contract"><option value="">고르지 않음</option><option>정규직</option><option>계약직</option><option>수습</option><option>일당·일용</option><option>3.3% 공제(프리랜서)</option><option>모름</option></select>
+          </label>
+          <label class="q">원하는 결과
+            <select name="want"><option value="">고르지 않음</option><option>복직</option><option>돈으로 보상</option><option>아직 모르겠다</option></select>
+          </label>
+        </div>
+        <label class="q">이미 한 일
+          <select name="done"><option value="">고르지 않음</option><option>없음</option><option>노동위원회에 신청했다</option><option>노동청에 진정했다</option><option>다른 대리인과 계약했다</option></select>
+        </label>
+      </fieldset>
+
+      <fieldset>
+        <legend>3. 연락받을 곳</legend>
+        <label class="q">이름(별칭 가능) <em>필수</em><input name="name" maxlength="40" required autocomplete="name" /></label>
+        <label class="q">전화번호 또는 이메일 <em>필수</em><input name="contact" maxlength="100" required /></label>
+        <div class="q"><span class="q-label" id="q-method">희망 연락 방법 <em>필수</em></span>
+          <div class="opts" role="radiogroup" aria-labelledby="q-method">
+            <label><input type="radio" name="method" value="전화" required /> 전화</label>
+            <label><input type="radio" name="method" value="이메일" /> 이메일</label>
+          </div>
+        </div>
+        <label class="q">연락 가능한 시간 <span>선택</span><input name="time" maxlength="60" placeholder="예: 평일 오후 2시 이후" /></label>
+      </fieldset>
+
+      <div class="consent">
+        <label><input type="checkbox" name="consent" value="1" required /> <span><b>[필수]</b> 개인정보 수집·이용에 동의합니다.</span></label>
+        <ul>
+          <li>목적: 부당해고 상담 접수와 회신, 회사가 사무소의 자문사인지 확인</li>
+          <li>항목: 이름(별칭), 연락처, 희망 연락 방법과 위 질문지에 적은 내용(해고 상황, 회사 이름, 근로조건 등)</li>
+          <li>보유 기간: 상담이 끝난 날부터 1년</li>
+          <li>동의하지 않을 수 있으나, 그 경우 질문지를 보낼 수 없습니다. 전화로 상담하실 수 있습니다.</li>
+        </ul>
+        <p>적으신 내용은 AI에게 보내지 않고 상담 신청서(Google 설문지)로 전달됩니다. <a href="/privacy/">개인정보 처리방침</a></p>
+      </div>
+      <input class="qhp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <p class="qmsg" role="status"></p>
+      <button type="submit" class="btn primary qsend">질문지 보내기</button>
+      <p class="muted qnote">{DISMISSAL_PROMISE.join(' ')} 이기기 어렵다고 보이면 이유를 말씀드립니다. 질문지를 보내셔도 사건을 맡긴 것은 아닙니다.</p>
+      <noscript><p class="form-warn">질문지는 자바스크립트가 켜져 있어야 보낼 수 있습니다. <a href={SITE.counselForm}>상담 신청서</a>나 전화를 이용해 주세요.</p></noscript>
+    </form>
+
+    <section class="cta-box qdone" hidden tabindex="-1">
+      <h2>질문지가 노무사에게 전달되었습니다</h2>
+      <p>남겨 주신 연락처로 연락드리겠습니다. 해고된 날부터 3개월이 가까우면 기다리지 말고 <a href={SITE.telHref}>{SITE.tel}</a>로 전화해 주세요.</p>
+      <div class="actions"><a class="btn" href={DISMISSAL_PAGE}>부당해고 사건 안내로 돌아가기</a></div>
+    </section>
+  </div>
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('.qform');
+  if (form) {
+    const url = form.dataset.url ?? '';
+    const send = form.querySelector<HTMLButtonElement>('.qsend')!;
+    const msg = form.querySelector<HTMLElement>('.qmsg')!;
+    const done = document.querySelector<HTMLElement>('.qdone')!;
+    const fail = '질문지를 보내지 못했습니다. 적은 내용은 그대로 있으니 잠시 뒤 다시 누르시거나 전화 051-832-7227로 연락해 주세요.';
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(form);
+      const v = (k: string) => String(fd.get(k) ?? '').trim();
+      // 접수 메일에서 한눈에 보이도록 답을 한 줄씩 모아 '상담 내용'에 넣습니다. 비워 둔 항목은 빼고 보냅니다.
+      const rows: [string, string][] = [
+        ['상황', v('state')], ['해고일(예정일)', v('date')], ['알린 방법', v('notice')], ['함께 일한 사람', v('size')],
+        ['사직서·합의서', v('signed')], ['회사 이름', v('company')], ['일한 기간', v('period')], ['계약 형태', v('contract')],
+        ['월급(세전)', v('wage')], ['원하는 결과', v('want')], ['이미 한 일', v('done')],
+      ];
+      const content = ['[부당해고 첫 상담 질문지]', ...rows.filter(([, a]) => a).map(([q, a]) => `${q}: ${a}`), '', '회사가 말한 이유와 있었던 일:', v('story')].join('\n');
+      const body = {
+        name: v('name'), contact: v('contact'), field: '부당해고·괴롭힘', region: v('region'), content, time: v('time'),
+        method: v('method'), consent: fd.get('consent') === '1', consentHealth: false, consentCase: false,
+        website: v('website'), source: 'dismissal',
+      };
+      send.disabled = true;
+      msg.classList.remove('bad');
+      msg.textContent = '보내는 중입니다…';
+      try {
+        if (!url) throw new Error('');
+        const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) throw new Error(data.error || '');
+        form.reset();
+        form.hidden = true;
+        done.hidden = false;
+        done.focus();
+      } catch (err) {
+        msg.classList.add('bad');
+        // 브라우저가 내는 영어 오류("Failed to fetch") 대신 우리말 안내를 보여 줍니다.
+        msg.textContent = err instanceof Error && /[가-힣]/.test(err.message) ? err.message : fail;
+      } finally {
+        send.disabled = false;
+      }
+    });
+  }
+</script>

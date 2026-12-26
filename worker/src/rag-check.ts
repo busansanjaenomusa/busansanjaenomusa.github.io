@@ -13,6 +13,7 @@ const KEEP_OK = 30 * 24 * 3600;
 const KEEP_PROBLEM = 60;
 
 // 방문자가 실제로 쓸 법한 말투의 질문과, 그때 검색되어야 하는 조각(하나라도 나오면 통과)입니다.
+// 네 분야(임금체불·해고·산재·공무상 재해)를 고르게 봅니다. 새 자료가 들어와 같은 답을 하는 조각이 늘면 expect에 더합니다.
 const PROBES: { q: string; expect: string[] }[] = [
   { q: "출퇴근 산재 지침 알려줘", expect: ["jaehae-116", "jaehae-047"] },
   { q: "출근하다가 빙판길에 넘어졌는데 산재 되나요", expect: ["jaehae-047", "jaehae-117"] },
@@ -31,9 +32,24 @@ const PROBES: { q: string; expect: string[] }[] = [
   { q: "일하다 기절해서 머리 다쳤는데 원래 병 때문이래요", expect: ["jaehae-089"] },
   { q: "산재 특별진찰 기간 치료비는 누가 내요", expect: ["jaehae-100"] },
   { q: "산재인데 상급병실 비용도 나오나요", expect: ["jaehae-103"] },
-  { q: "회사가 망했는데 대지급금 얼마까지 받아요", expect: ["wage-006", "wage-007"] },
+  { q: "회사가 망했는데 대지급금 얼마까지 받아요", expect: ["wage-006", "wage-007", "wage-024"] },
+  { q: "퇴사했는데 월급 두 달치를 못 받았어요 어디에 신고해요", expect: ["wage-009", "wage-010"] },
+  { q: "3년 넘은 밀린 월급도 받을 수 있나요", expect: ["wage-008"] },
+  { q: "3.3% 떼고 일했는데 퇴직금 받을 수 있나요", expect: ["wage-026"] },
+  { q: "월급이 늦게 나왔는데 이자도 받을 수 있나요", expect: ["wage-031", "wage-095"] },
+  { q: "대지급금 신청 기간이 정해져 있나요", expect: ["wage-045", "wage-007"] },
   { q: "괴롭힘 신고하면 회사가 뭘 해야 하나요", expect: ["goerop-001", "goerop-002"] },
   { q: "문자로 해고 통보 받았는데 효력 있나요", expect: ["budang-001"] },
+  { q: "부당해고 구제신청 언제까지 해야 돼요", expect: ["budang-002", "budang-038"] },
+  { q: "입사 4개월인데 당장 나가래요 해고예고수당 받나요", expect: ["budang-014"] },
+  { q: "계약직인데 재계약을 안 해준대요", expect: ["budang-007", "budang-040", "budang-041"] },
+  { q: "사직서 냈는데 취소하고 싶어요", expect: ["budang-026"] },
+  { q: "일 못한다고 해고당했어요", expect: ["budang-020", "budang-042", "budang-043"] },
+  { q: "공무원이 다치면 산재예요 공상이에요", expect: ["gongmu-001"] },
+  { q: "공무원 장해등급은 어떻게 정해요", expect: ["gongmu-004", "gongmu-027", "gongmu-028"] },
+  { q: "공무상 요양 불승인 났는데 어떻게 불복해요", expect: ["gongmu-005"] },
+  { q: "소방관인데 허리디스크 공상 되나요", expect: ["gongmu-007", "gongmu-014", "gongmu-022"] },
+  { q: "경찰관이 우울증 걸리면 공상 인정돼요", expect: ["gongmu-012", "gongmu-020"] },
 ];
 
 const ALL = WIKI_BATCHES.flatMap((b) => b.chunks.map((chunk) => ({ chunk, batch: b.name })));

@@ -47,8 +47,8 @@ export const TOOL_GROUPS: ToolGroup[] = [
   },
 ];
 
-// 첫 화면에 먼저 보여 줄 계산기
-export const FEATURED = ['산재 보상금 계산기', '월급 실수령액 계산기', '연차 계산기', '건설일용직 퇴직금 계산기', '산재 유족급여·장례비 계산기', '고용형태별 근로계약서 양식 27종'];
+// 첫 화면에 먼저 보여 줄 계산기 (임금체불 2, 해고 1, 산재 1, 공무상재해 1, 연차 1)
+export const FEATURED = ['월급 실수령액 계산기', '건설일용직 퇴직금 계산기', '상시근로자수 산정기', '산재 보상금 계산기', '공무원 장해급여 계산기', '연차 계산기'];
 
 export const ALL_TOOLS = TOOL_GROUPS.flatMap((g) => g.items);
 

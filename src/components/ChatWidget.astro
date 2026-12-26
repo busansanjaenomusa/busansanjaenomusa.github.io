@@ -1,5 +1,6 @@
 ---
 import { SITE } from '../data/site';
+import { AREAS } from '../data/areas';
 import Mascot from './Mascot.astro';
 // 실제 주소가 있으면 실제 답변, 미리보기 빌드에서는 예시 답변으로 동작합니다.
 const endpoint = SITE.chatEndpoint;
@@ -10,7 +11,7 @@ const show = Boolean(endpoint) || demo;
   <div class="chat" data-endpoint={endpoint} data-demo={demo ? '1' : '0'}>
     <button type="button" class="chat-open" aria-expanded="false" aria-controls="chat-panel">
       <span class="chat-open-mark" aria-hidden="true"><Mascot size={40} /></span>
-      <span class="chat-open-text"><strong>AI 상담 도우미</strong><small>산재·임금 궁금증 바로 묻기</small></span>
+      <span class="chat-open-text"><strong>AI 상담 도우미</strong><small>임금·해고·산재·공무상재해</small></span>
     </button>
     <section id="chat-panel" class="chat-panel" hidden aria-label="AI 상담 도우미">
       <header class="chat-head">
@@ -18,15 +19,12 @@ const show = Boolean(endpoint) || demo;
         <span class="chat-title"><strong>AI 상담 도우미</strong><small>부산산재노무사 · 일반 안내</small></span>
         <button type="button" class="chat-close" aria-label="닫기">✕</button>
       </header>
-      <p class="chat-trust"><strong>미국 Anthropic사의 AI ‘Claude’</strong> 기반 · 20년 경력 노무사가 산재·임금체불 system prompting(시스템 프롬프팅)을 하고 법령·고용노동부 공식 기준 자료를 정리했습니다.</p>
+      <p class="chat-trust"><strong>미국 Anthropic사의 AI ‘Claude’</strong> 기반 · 20년 경력 노무사가 임금체불, 해고, 산재, 공무상재해에 맞춰 system prompting(시스템 프롬프팅)을 하고 법령과 고용노동부 공식 기준 자료를 정리했습니다.</p>
       <ol class="chat-log" aria-live="polite">
-        <li class="bot">안녕하세요. 산재, 임금체불·퇴직금, 부당해고에 대해 궁금한 점을 짧게 물어보세요. 노무사의 답변이 필요하시면 아래 <strong>‘노무사에게 상담 신청 남기기’</strong> 버튼으로 신청을 남겨 주세요.</li>
+        <li class="bot">안녕하세요. 임금체불·퇴직금, 해고, 산재, 공무상재해에 대해 궁금한 점을 짧게 물어보세요. 노무사의 답변이 필요하시면 아래 <strong>‘노무사에게 상담 신청 남기기’</strong> 버튼으로 신청을 남겨 주세요.</li>
         <li class="chat-try">
           <span>눌러서 바로 물어보세요</span>
-          <button type="button" data-chat-open data-q="출퇴근길 사고도 산재가 되나요?">출퇴근길 사고도 산재?</button>
-          <button type="button" data-chat-open data-q="산재 신청은 어떤 순서로 하나요?">산재 신청 순서</button>
-          <button type="button" data-chat-open data-q="퇴직금은 어떻게 계산하나요?">퇴직금 계산 방법</button>
-          <button type="button" data-chat-open data-q="월급이 밀렸을 때 어떻게 해야 하나요?">월급이 밀렸어요</button>
+          {AREAS.map((a) => <button type="button" data-chat-open data-q={a.ask}>{a.askLabel}</button>)}
         </li>
       </ol>
       <div class="cr-bar">
@@ -40,8 +38,8 @@ const show = Boolean(endpoint) || demo;
         <label>상담 분야 <em>필수</em>
           <select name="field" required>
             <option value="">골라 주세요</option>
-            <option>산재·직업병</option><option>공무상 재해</option><option>임금체불·퇴직금</option>
-            <option>부당해고·괴롭힘</option><option>4대보험·휴가</option><option>사업주 실무</option><option>기타</option>
+            <option>임금체불·퇴직금</option><option>부당해고·괴롭힘</option>
+            <option>산재·직업병</option><option>공무상 재해</option><option>4대보험·휴가</option><option>사업주 실무</option><option>기타</option>
           </select>
         </label>
         <label>사업장 지역 <span>선택</span><input name="region" maxlength="60" placeholder="예: 부산 사상구" /></label>
@@ -68,7 +66,7 @@ const show = Boolean(endpoint) || demo;
       </form>
       <form class="chat-form">
         <label class="sr" for="chat-input">질문</label>
-        <textarea id="chat-input" rows="2" maxlength="800" placeholder="예: 출퇴근길 사고도 산재가 되나요?" required></textarea>
+        <textarea id="chat-input" rows="2" maxlength="800" placeholder="예: 문자로 해고 통보를 받았어요" required></textarea>
         <button type="button" class="chat-mic" aria-label="말로 질문하기" aria-pressed="false" title="말로 질문하기" hidden>🎤</button>
         <button type="submit" aria-label="보내기">보내기</button>
       </form>
@@ -106,6 +104,12 @@ const show = Boolean(endpoint) || demo;
     open.addEventListener('click', () => toggle(true));
     close.addEventListener('click', () => toggle(false));
     root.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) toggle(false); });
+
+    // 휴대전화 첫 화면에서는 둥근 버튼이 네 분야 바로가기를 가리지 않도록 잠시 숨깁니다(첫 화면에 'AI에게 바로 묻기' 버튼이 있습니다).
+    const strip = document.querySelector('.trust');
+    if (strip && matchMedia('(max-width: 560px)').matches) {
+      new IntersectionObserver(([entry]) => root.classList.toggle('chat-wait', entry.isIntersecting)).observe(strip);
+    }
 
     // 본문의 [data-chat-open] 버튼으로도 열 수 있게 합니다. data-q가 있으면 그 질문을 바로 보냅니다.
     document.addEventListener('click', (e) => {
@@ -207,12 +211,21 @@ const show = Boolean(endpoint) || demo;
 
     // 답변의 간단한 마크다운(굵게, 번호·점 목록, 표)을 화면 요소로 바꿉니다.
     // innerHTML을 쓰지 않고 textContent로만 글을 넣으므로 답변 속 HTML은 그대로 글자로 보입니다.
+    // 답변에 나오는 우리 홈페이지 주소(아래 네 곳만)는 눌러서 갈 수 있게 합니다. 다른 주소는 글자 그대로 둡니다.
+    const PAGES = /(\/dismissal\/questionnaire\/|\/dismissal\/|\/counsel\/|\/about\/)/g;
+    const linked = (parent: HTMLElement, text: string) => {
+      text.split(PAGES).forEach((part, i) => {
+        if (!part) return;
+        if (i % 2 === 1) { const a = document.createElement('a'); a.href = part; a.textContent = part; parent.append(a); }
+        else parent.append(part);
+      });
+    };
     const inline = (parent: HTMLElement, text: string) => {
       const parts = text.split(/\*\*(.+?)\*\*/g);
       parts.forEach((part, i) => {
         if (!part) return;
-        if (i % 2 === 1) { const b = document.createElement('strong'); b.textContent = part; parent.append(b); }
-        else parent.append(part.replace(/\*\*/g, ''));
+        if (i % 2 === 1) { const b = document.createElement('strong'); linked(b, part); parent.append(b); }
+        else linked(parent, part.replace(/\*\*/g, ''));
       });
     };
     const cells = (line: string) => line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim());
@@ -420,6 +433,7 @@ const show = Boolean(endpoint) || demo;
   .chat-open-text small { font-size: 13px; }
   @media (max-width: 560px) { .chat-open-text small { display: none; } .chat-open { padding-right: 18px; } }
   .chat-open[hidden] { display: none; }
+  .chat-wait .chat-open { visibility: hidden; }
   .chat button:focus-visible, .chat a:focus-visible { outline: 3px solid var(--c-main); outline-offset: 2px; }
 
   /* 넓은 AI 대화창: PC는 화면 가운데 큰 창(최대 1000px), 휴대폰은 전체 화면 */

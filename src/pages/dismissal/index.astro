@@ -1,0 +1,127 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageBanner from '../../components/PageBanner.astro';
+import PostList from '../../components/PostList.astro';
+import { SITE, abs } from '../../data/site';
+import { DISMISSAL_FEES, DISMISSAL_FORM, DISMISSAL_PAGE, DISMISSAL_PROMISE } from '../../data/areas';
+import { categoryImage } from '../../data/categories';
+import { getPosts } from '../../data/posts';
+
+const PICK = ['dismissal-notice-reasons', 'dismissal-under-five-workers', 'probation-dismissal-three-months'];
+const all = await getPosts();
+const picks = PICK.map((id) => all.find((p) => p.id === id)).filter((p) => p !== undefined);
+
+const faqs = [
+  { q: '정말 돈을 먼저 내지 않아도 되나요?', a: '네. 착수금과 상담료가 없습니다. 돈을 받거나 복직한 뒤에 보수를 냅니다. 다만 녹취록 작성이나 번역처럼 바깥에 맡기는 비용은 금액을 먼저 알리고 동의를 받은 뒤 실제로 든 만큼만 받고, 부산·울산·경남 밖 출장 실비는 미리 협의합니다.' },
+  { q: '회사와 제가 직접 합의하면 어떻게 되나요?', a: '사건을 맡긴 뒤 합의해 돈을 받으셨다면 보수표와 같은 기준으로 보수를 냅니다.' },
+  { q: '중앙노동위원회 재심도 맡아 주시나요?', a: '재심은 따로 약정합니다. 이긴 뒤 회사가 재심을 신청한 경우도 같습니다. 재심에서는 결과가 바뀔 수 있으므로, 기한과 남은 쟁점을 설명하고 맡을지 다시 정합니다.' },
+  { q: '결과를 보장하나요?', a: '보장할 수 없습니다. 이 사건에서 어려운 점이 무엇인지 계약서에 적어 드립니다.' },
+];
+const service = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: '부당해고 구제신청 대리',
+  serviceType: '노동위원회 부당해고 구제신청',
+  provider: { '@id': `${SITE.url}/#org` },
+  areaServed: ['부산', '울산', '경남'],
+  url: abs(DISMISSAL_PAGE),
+  description: '근로자 부당해고 구제신청 사건. 착수금 0원, 단 검토 후 수임하지 않을 수 있습니다.',
+};
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+const breadcrumb = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: '홈', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: '부당해고 사건 안내', item: abs(DISMISSAL_PAGE) },
+  ],
+};
+---
+<Base
+  title="부당해고 사건 안내"
+  description="부당해고 구제신청 사건은 착수금 0원입니다. 단, 검토 후 수임하지 않을 수 있습니다. 받은 돈의 25%(최소 200만 원, 받은 돈의 3분의 1까지) 보수표와 맡지 못하는 경우, 해 드리는 일을 확인하세요."
+  image={categoryImage('부당해고·괴롭힘')}
+  jsonld={[service, faqLd, breadcrumb]}
+>
+  <PageBanner src={categoryImage('부당해고·괴롭힘')!} kicker="해고된 근로자를 위한 안내" title="부당해고 사건 안내" />
+  <div class="read article-head" data-pagefind-body>
+    <h1 class="promise">{DISMISSAL_PROMISE[0]}<br />{DISMISSAL_PROMISE[1]}</h1>
+    <p class="summary">맡은 사건은 실제로 돈을 받거나 복직했을 때만 보수를 받습니다. 최소 보수는 200만 원이고, 받은 돈의 3분의 1을 넘지 않습니다.</p>
+    <section class="fee-box" aria-labelledby="fee-title">
+      <h2 id="fee-title">보수 <small>(부가가치세 포함)</small></h2>
+      <table class="fee-table">
+        <thead><tr><th scope="col">결과</th><th scope="col">보수</th></tr></thead>
+        <tbody>
+          {DISMISSAL_FEES.map((f) => <tr><th scope="row">{f.result}</th><td><strong>{f.fee}</strong><span>{f.example}</span></td></tr>)}
+        </tbody>
+      </table>
+      <p class="fee-zero"><strong>졌거나 회사가 돈을 주지 않으면 0원</strong>입니다.</p>
+      <ul class="fee-notes">
+        <li>지방노동위원회 사건의 보수입니다. 중앙노동위원회 재심은 누가 신청하든 따로 약정합니다.</li>
+        <li>받은 돈은 회사가 실제로 지급한, 세금을 떼기 전 금액입니다.</li>
+        <li>부산·울산·경남 밖으로 출장이 필요한 사건은 교통비 등 실비를 미리 협의합니다.</li>
+      </ul>
+    </section>
+    <p class="deadline"><strong>구제신청은 해고된 날부터 3개월 안에 해야 합니다.</strong> 날짜가 가까우면 질문지보다 전화가 빠릅니다.</p>
+    <div class="actions">
+      <a class="btn primary" href={DISMISSAL_FORM}>온라인 첫 상담 질문지 쓰기</a>
+      <a class="btn" href={SITE.telHref}>전화 {SITE.tel}</a>
+    </div>
+
+    <div class="prose">
+      <h2>이런 경우 상담해 보세요</h2>
+      <ul>
+        <li>말이나 문자로 “내일부터 나오지 말라”는 통보를 받았다.</li>
+        <li>해고 이유가 적힌 문서를 받지 못했다.</li>
+        <li>수습이 끝났다거나 계약기간이 끝났다는 이유로 나가라고 한다.</li>
+        <li>사직서를 쓰라고 한다. 아직 서명하지 않았다면 서명하기 전에 연락하세요.</li>
+      </ul>
+
+      <h2>맡지 못하는 경우</h2>
+      <ul>
+        <li><strong>해고된 날부터 3개월이 지난 경우.</strong> 노동위원회에 구제신청을 할 수 있는 기간이 끝났기 때문입니다.</li>
+        <li><strong>일한 곳의 상시 근로자가 5명 미만인 경우.</strong> 부당해고 구제신청 규정이 적용되지 않습니다. 해고예고수당은 받을 수 있는지 함께 살펴봅니다.</li>
+        <li><strong>회사가 저희 사무소의 자문사인 경우.</strong> 이해가 부딪치므로 다른 노무사를 찾으셔야 합니다.</li>
+        <li><strong>검토해 보니 이기기 어렵다고 판단한 경우.</strong> 이유를 말씀드리고 맡지 않습니다.</li>
+      </ul>
+      <p>월평균임금이 고용노동부가 정한 금액보다 적은 분은 노동위원회에 신청해 변호사나 공인노무사의 대리를 무료로 받을 수 있습니다. 이 제도가 맞는 분께는 먼저 알려 드립니다.</p>
+
+      <h2>맡은 사건에서 해 드리는 일</h2>
+      <dl class="steps">
+        <div><dt>신청</dt><dd>구제신청서와 날짜순으로 정리한 신청 이유서를 씁니다.<span>필요하면 회사 자료 제출 요청</span></dd></div>
+        <div><dt>서면 다툼</dt><dd>회사 답변서에 대한 반박 이유서를 쓰고, 증거에 번호를 붙여 목록과 함께 냅니다.<span>필요하면 추가 이유서, 금전보상명령 신청서, 화해 조건 검토</span></dd></div>
+        <div><dt>심문회의</dt><dd>예상질문지를 드리고 심문회의에 함께 출석합니다.<span>필요하면 증인 신청</span></dd></div>
+        <div><dt>판정 뒤</dt><dd>판정 결과를 설명하고 재심 기한을 알려 드립니다.<span>필요하면 구제명령 불이행 신고</span></dd></div>
+      </dl>
+      <p>만나는 날은 원칙적으로 계약할 때와 심문회의 날, 두 번입니다. 그 사이는 전화와 메신저, 메일로 진행합니다. 자료는 목록을 먼저 받아 필요한 것만 골라 받습니다.</p>
+
+      <h2>자주 묻는 질문</h2>
+      {faqs.map((f) => (
+        <details class="faq"><summary>{f.q}</summary><p>{f.a}</p></details>
+      ))}
+
+      <p class="law-note">근거: 근로기준법 제11조(적용 범위), 제26조(해고의 예고), 제28조(구제신청), 제31조(재심), 같은 법 시행령 별표 1, 노동위원회법 제6조의2(권리구제 대리). 2026년 12월 기준입니다.</p>
+    </div>
+
+    <section class="cta-box">
+      <h2>먼저 검토부터 받아 보세요</h2>
+      <p>아는 만큼만 적으시면 됩니다. 읽어 보고 고르신 방법으로 연락드립니다.</p>
+      <div class="actions">
+        <a class="btn primary" href={DISMISSAL_FORM}>온라인 첫 상담 질문지 쓰기</a>
+        <a class="btn" href={SITE.telHref}>전화 {SITE.tel}</a>
+        <button type="button" class="btn" data-chat-open>AI에게 먼저 묻기</button>
+      </div>
+      <p class="muted">노동조합·단체의 여러 사건이나 장기 계약은 별도로 협의합니다. 이 페이지는 근로자 사건 안내입니다.</p>
+    </section>
+  </div>
+  {picks.length > 0 && (
+    <div class="read">
+      <div class="section-head"><h2 class="title">함께 읽으면 좋은 글</h2><a class="more" href="/posts/category/dismissal/">해고 글 모두 보기</a></div>
+      <PostList posts={picks} />
+    </div>
+  )}
+</Base>
