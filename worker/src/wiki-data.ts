@@ -15,6 +15,7 @@ import batch011 from "../data/rag-batch-011.json";
 import batch012 from "../data/rag-batch-012.json";
 import batch013 from "../data/rag-batch-013.json";
 import batch014 from "../data/rag-batch-014.json";
+import batch016 from "../data/rag-batch-016.json";
 
 export type WikiChunk = {
   id: string;
@@ -42,4 +43,5 @@ export const WIKI_BATCHES: { name: string; chunks: WikiChunk[] }[] = [
   { name: "rag-batch-012", chunks: batch012 as WikiChunk[] },
   { name: "rag-batch-013", chunks: batch013 as WikiChunk[] },
   { name: "rag-batch-014", chunks: batch014 as WikiChunk[] },
+  { name: "rag-batch-016", chunks: batch016 as WikiChunk[] },
 ];
