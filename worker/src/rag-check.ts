@@ -14,6 +14,9 @@ const KEEP_PROBLEM = 60;
 
 // 방문자가 실제로 쓸 법한 말투의 질문과, 그때 검색되어야 하는 조각(하나라도 나오면 통과)입니다.
 // 네 분야(임금체불·해고·산재·공무상 재해)를 고르게 봅니다. 새 자료가 들어와 같은 답을 하는 조각이 늘면 expect에 더합니다.
+// 주의: 여기서 pass는 expect ID 중 하나라도 검색되는지만 보는 것입니다. 실제 답변이 정확한지(금액·기한·예외),
+// 보수표 경계값·공무원 신분 구분처럼 정적 지식·지침에 담긴 내용이 답변에 맞게 나오는지는 이 점검으로 알 수 없습니다.
+// 실제 답변 검증은 배포 뒤 질문→답변 대조로 따로 합니다(docs/dots-review-2026-12-26.md).
 const PROBES: { q: string; expect: string[] }[] = [
   { q: "출퇴근 산재 지침 알려줘", expect: ["jaehae-116", "jaehae-047"] },
   { q: "출근하다가 빙판길에 넘어졌는데 산재 되나요", expect: ["jaehae-047", "jaehae-117"] },
@@ -48,6 +51,7 @@ const PROBES: { q: string; expect: string[] }[] = [
   { q: "공무원이 다치면 산재예요 공상이에요", expect: ["gongmu-001"] },
   { q: "공무원 장해등급은 어떻게 정해요", expect: ["gongmu-004", "gongmu-027", "gongmu-028"] },
   { q: "공무상 요양 불승인 났는데 어떻게 불복해요", expect: ["gongmu-005"] },
+  { q: "공무원 심사청구 180일 지나면 못 하나요", expect: ["gongmu-005"] },
   { q: "소방관인데 허리디스크 공상 되나요", expect: ["gongmu-007", "gongmu-014", "gongmu-022"] },
   { q: "경찰관이 우울증 걸리면 공상 인정돼요", expect: ["gongmu-012", "gongmu-020"] },
 ];
@@ -99,7 +103,13 @@ async function checkProbes(env: Required<Pick<CheckEnv, "AI" | "VECTORIZE">>) {
     top: found[i].map((m) => `${m.id} ${round(m.score)}`),
   }));
   const failed = results.filter((r) => !r.pass).map((r) => r.q);
-  return { ok: failed.length === 0, checked: results.length, failed, results };
+  return {
+    ok: failed.length === 0,
+    checked: results.length,
+    failed,
+    note: "expect ID 중 하나라도 검색되는지만 보는 점검입니다. 실제 답변의 정확성(금액·기한·예외, 보수표, 신분 구분)은 별도 검증이 필요합니다.",
+    results,
+  };
 }
 
 export async function handleRagCheck(url: URL, env: CheckEnv, ctx: ExecutionContext): Promise<CheckResult> {

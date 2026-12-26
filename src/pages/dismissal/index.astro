@@ -3,9 +3,13 @@ import Base from '../../layouts/Base.astro';
 import PageBanner from '../../components/PageBanner.astro';
 import PostList from '../../components/PostList.astro';
 import { SITE, abs } from '../../data/site';
-import { DISMISSAL_FEES, DISMISSAL_FORM, DISMISSAL_PAGE, DISMISSAL_PROMISE } from '../../data/areas';
+import { DISMISSAL_FEES, DISMISSAL_FEE_SUMMARY, DISMISSAL_FEE_ZERO, DISMISSAL_FORM, DISMISSAL_PAGE, DISMISSAL_PROMISE } from '../../data/areas';
 import { categoryImage } from '../../data/categories';
 import { getPosts } from '../../data/posts';
+
+// 직접 구제신청하는 공식 창구입니다. 상담 신청·질문지는 구제신청이 아니라는 점을 함께 안내합니다.
+const GOV24_RESCUE = 'https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=14900000440';
+const NLRC_ONLINE = 'https://nlrc.go.kr/nlrc/minwon/main.do';
 
 const PICK = ['dismissal-notice-reasons', 'dismissal-under-five-workers', 'probation-dismissal-three-months'];
 const all = await getPosts();
@@ -43,14 +47,14 @@ const breadcrumb = {
 ---
 <Base
   title="부당해고 사건 안내"
-  description="부당해고 구제신청 사건은 착수금 0원입니다. 단, 검토 후 수임하지 않을 수 있습니다. 받은 돈의 25%(최소 200만 원, 받은 돈의 3분의 1까지) 보수표와 맡지 못하는 경우, 해 드리는 일을 확인하세요."
+  description="부당해고 구제신청 사건은 착수금 0원입니다. 단, 검토 후 수임하지 않을 수 있습니다. 받은 돈 600만 원 미만은 3분의 1, 600~800만 원은 200만 원, 800만 원 이상은 25%, 돈 없이 복직은 200만 원입니다. 보수표와 맡지 못하는 경우, 해 드리는 일을 확인하세요."
   image={categoryImage('부당해고·괴롭힘')}
   jsonld={[service, faqLd, breadcrumb]}
 >
   <PageBanner src={categoryImage('부당해고·괴롭힘')!} kicker="해고된 근로자를 위한 안내" title="부당해고 사건 안내" />
   <div class="read article-head" data-pagefind-body>
     <h1 class="promise">{DISMISSAL_PROMISE[0]}<br />{DISMISSAL_PROMISE[1]}</h1>
-    <p class="summary">맡은 사건은 실제로 돈을 받거나 복직했을 때만 보수를 받습니다. 최소 보수는 200만 원이고, 받은 돈의 3분의 1을 넘지 않습니다.</p>
+    <p class="summary">맡은 사건은 실제로 돈을 받거나 복직했을 때만 보수를 받습니다. {DISMISSAL_FEE_SUMMARY} {DISMISSAL_FEE_ZERO}입니다.</p>
     <section class="fee-box" aria-labelledby="fee-title">
       <h2 id="fee-title">보수 <small>(부가가치세 포함)</small></h2>
       <table class="fee-table">
@@ -59,14 +63,14 @@ const breadcrumb = {
           {DISMISSAL_FEES.map((f) => <tr><th scope="row">{f.result}</th><td><strong>{f.fee}</strong><span>{f.example}</span></td></tr>)}
         </tbody>
       </table>
-      <p class="fee-zero"><strong>졌거나 회사가 돈을 주지 않으면 0원</strong>입니다.</p>
+      <p class="fee-zero"><strong>{DISMISSAL_FEE_ZERO}</strong>입니다. 회사가 돈을 주지 않아 금전 보상 없이 끝나고 복직도 못 한 경우가 여기에 해당합니다. 돈을 받지 않고 복직했으면 위 표대로 200만 원입니다.</p>
       <ul class="fee-notes">
         <li>지방노동위원회 사건의 보수입니다. 중앙노동위원회 재심은 누가 신청하든 따로 약정합니다.</li>
         <li>받은 돈은 회사가 실제로 지급한, 세금을 떼기 전 금액입니다.</li>
         <li>부산·울산·경남 밖으로 출장이 필요한 사건은 교통비 등 실비를 미리 협의합니다.</li>
       </ul>
     </section>
-    <p class="deadline"><strong>구제신청은 해고된 날부터 3개월 안에 해야 합니다.</strong> 날짜가 가까우면 질문지보다 전화가 빠릅니다.</p>
+    <p class="deadline"><strong>구제신청은 해고된 날부터 3개월 안에 해야 합니다.</strong> 날짜가 가까우면 질문지보다 전화가 빠릅니다. 직접 신청하려면 정부24의 <a href={GOV24_RESCUE} target="_blank" rel="noopener">부당해고등의 구제 신청</a>이나 <a href={NLRC_ONLINE} target="_blank" rel="noopener">노동위원회 온라인사건신청</a>을 쓰거나, 사업장 소재지를 관할하는 지방노동위원회에 내면 됩니다. 이 홈페이지의 상담 신청과 질문지는 노동위원회 구제신청이 아니고 기한을 늘려 주지 않습니다.</p>
     <div class="actions">
       <a class="btn primary" href={DISMISSAL_FORM}>온라인 첫 상담 질문지 쓰기</a>
       <a class="btn" href={SITE.telHref}>전화 {SITE.tel}</a>
@@ -79,11 +83,13 @@ const breadcrumb = {
         <li>해고 이유가 적힌 문서를 받지 못했다.</li>
         <li>수습이 끝났다거나 계약기간이 끝났다는 이유로 나가라고 한다.</li>
         <li>사직서를 쓰라고 한다. 아직 서명하지 않았다면 서명하기 전에 연락하세요.</li>
+        <li>기한 안에 노동위원회에 구제신청을 해 심문을 기다리고 있다. 해고 후 3개월이 지났어도 상담하실 수 있습니다.</li>
+        <li>지방노동위원회 결정에 불복해 재심을 생각하고 있다.</li>
       </ul>
 
       <h2>맡지 못하는 경우</h2>
       <ul>
-        <li><strong>해고된 날부터 3개월이 지난 경우.</strong> 노동위원회에 구제신청을 할 수 있는 기간이 끝났기 때문입니다.</li>
+        <li><strong>해고된 날부터 3개월이 지난 경우(사무소 수임 기준).</strong> 구제신청 기한(근로기준법 제28조)이 지났기 때문입니다. 다만 그 기한 안에 구제신청을 해 심문·결정을 기다리는 사건과, 지방노동위원회 결정서를 받은 날부터 10일 안에 중앙노동위원회에 재심을 신청하려는 사건(같은 법 제31조)은 해고 후 3개월이 지났다는 이유만으로 맡지 못하는 사건이 아닙니다.</li>
         <li><strong>일한 곳의 상시 근로자가 5명 미만인 경우.</strong> 부당해고 구제신청 규정이 적용되지 않습니다. 해고예고수당은 받을 수 있는지 함께 살펴봅니다.</li>
         <li><strong>회사가 저희 사무소의 자문사인 경우.</strong> 이해가 부딪치므로 다른 노무사를 찾으셔야 합니다.</li>
         <li><strong>검토해 보니 이기기 어렵다고 판단한 경우.</strong> 이유를 말씀드리고 맡지 않습니다.</li>
