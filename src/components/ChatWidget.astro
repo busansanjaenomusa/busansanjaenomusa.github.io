@@ -76,6 +76,9 @@ const show = Boolean(endpoint) || demo;
 )}
 
 <script>
+  import { ALL_TOOLS } from '../data/calculators';
+  import { parseCard, type Card } from './chatCard';
+
   const MAX_QUESTIONS = 20; // 한 대화에서 받는 질문 수 상한(토큰 절약)
   const DEMO_REPLY =
     '미리보기라서 실제 AI 대신 예시 답변을 보여 드립니다. 실제로는 Claude Sonnet 5.5가 일반적인 안내를 드리고, 사건 검토가 필요하면 상담 신청(/counsel/)을 권합니다.';
@@ -129,14 +132,16 @@ const show = Boolean(endpoint) || demo;
     const crSend = cr.querySelector<HTMLButtonElement>('.cr-send')!;
     const crMsg = cr.querySelector<HTMLElement>('.cr-msg')!;
     const note = root.querySelector<HTMLElement>('.chat-note')!;
-    const showCr = (on: boolean) => {
+    let crFrom: HTMLElement = crOpen; // 신청서를 닫으면 눌렀던 버튼으로 돌아갑니다.
+    const showCr = (on: boolean, from: HTMLElement = crOpen) => {
+      if (on) crFrom = from;
       cr.hidden = !on;
       log.hidden = on;
       form.hidden = on;
       crBar.hidden = on;
       note.hidden = on;
       if (on) { crMsg.textContent = ''; cr.querySelector<HTMLInputElement>('input[name="name"]')!.focus(); }
-      else crOpen.focus();
+      else crFrom.focus();
     };
     crOpen.addEventListener('click', () => showCr(true));
     crCancel.addEventListener('click', () => showCr(false));
@@ -310,6 +315,100 @@ const show = Boolean(endpoint) || demo;
       log.scrollTop = log.scrollHeight;
     };
 
+    // 요건·절차 답변은 카드(결론 상자, 핵심 칸, 할 일, 버튼)로 보여 줍니다. 여기서도 글은 textContent로만 넣습니다.
+    const ICONS: Record<string, string> = {
+      ok: 'M20 6 9 17l-5-5',
+      info: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 11v5M12 8h.01',
+      clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7v5l3 2',
+      person: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8M5 20a7 7 0 0 1 14 0',
+      place: 'M12 21s7-6 7-11a7 7 0 1 0-14 0c0 5 7 11 7 11M12 8a2 2 0 1 0 0 4 2 2 0 0 0 0-4',
+      doc: 'M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5',
+      calc: 'M6 3h12v18H6zM9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01',
+      pen: 'M4 20h4L19 9l-4-4L4 16z',
+    };
+    const icon = (name: string) => {
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('aria-hidden', 'true');
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', ICONS[name]);
+      svg.append(path);
+      return svg;
+    };
+    const cellIcon = (label: string) =>
+      /기한|기간|시효|언제/.test(label) ? 'clock'
+      : /조건|요건|대상|누가/.test(label) ? 'person'
+      : /곳|기관|어디/.test(label) ? 'place' : 'doc';
+    const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, ...kids: (Node | string)[]) => {
+      const n = document.createElement(tag);
+      n.className = cls;
+      n.append(...kids);
+      return n;
+    };
+    const renderCard = (card: Card) => {
+      const frag = document.createDocumentFragment();
+      for (const b of card.blocks) {
+        if (b.kind === 'verdict') {
+          const no = /^아니/.test(b.text);
+          frag.append(el('div', 'ac-verdict', el('span', 'ac-label', icon(no ? 'info' : 'ok'), '결론'), el('p', '', b.text)));
+        } else if (b.kind === 'keys') {
+          const dl = el('dl', 'ac-keys');
+          b.cells.forEach((c) => {
+            const dd = el('dd', '', el('b', '', c.value));
+            if (c.basis) dd.append(el('small', '', c.basis));
+            dl.append(el('div', '', el('dt', 'ac-label', icon(cellIcon(c.label)), c.label), dd));
+          });
+          frag.append(dl);
+        } else {
+          const box = el('div', b.kind === 'todo' ? 'ac-todo' : 'ac-text');
+          if (b.kind === 'todo') box.append(el('p', 'ac-title', '지금 할 일'));
+          box.append(renderMd(b.text));
+          frag.append(box);
+        }
+      }
+      const acts = el('div', 'ac-acts');
+      card.asks.forEach((q) => {
+        const btn = el('button', 'ac-ask', q);
+        btn.type = 'button';
+        btn.addEventListener('click', () => {
+          if (send.disabled) return;
+          const draft = input.value; // 쓰던 글이 있으면 그대로 남겨 둡니다.
+          input.value = q;
+          form.requestSubmit();
+          input.value = draft;
+        });
+        acts.append(btn);
+      });
+      card.tools.forEach((title) => {
+        const tool = ALL_TOOLS.find((t) => t.title === title);
+        if (!tool) return;
+        const a = el('a', 'ac-tool', icon('calc'), title, el('span', 'sr', ' (새 창)'));
+        a.href = tool.href;
+        a.target = '_blank'; // 새 창으로 열어야 대화가 사라지지 않습니다.
+        a.rel = 'noopener';
+        acts.append(a);
+      });
+      const cs = el('button', 'ac-counsel', icon('pen'), '상담 신청 남기기');
+      cs.type = 'button';
+      cs.addEventListener('click', () => showCr(true, cs));
+      acts.append(cs);
+      acts.setAttribute('role', 'group');
+      acts.setAttribute('aria-label', card.asks.length ? '이어서 물어보기' : '더 알아보기');
+      frag.append(el('div', 'ac-foot', el('p', 'ac-next', card.asks.length ? '이어서 물어보기' : '더 알아보기'), acts));
+      return frag;
+    };
+    // 카드 표시가 있으면 카드로, 없으면 지금까지처럼 타자 치듯 보여 줍니다. 카드로 보여 줬으면 true를 돌려줍니다.
+    const showReply = async (li: HTMLElement, text: string) => {
+      const card = parseCard(text, ALL_TOOLS.map((t) => t.title));
+      if (!card) { await typeOut(li, text); return false; }
+      li.classList.add('md', 'ac');
+      li.replaceChildren(renderCard(card));
+      // 카드는 결론부터 읽도록, 끝이 아니라 방문자의 질문이 맨 위에 오게 맞춥니다.
+      const top = (li.previousElementSibling as HTMLElement | null) ?? li;
+      log.scrollTop = top.offsetTop - log.offsetTop - 12;
+      return true;
+    };
+
     input.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); }
     });
@@ -374,6 +473,7 @@ const show = Boolean(endpoint) || demo;
       send.disabled = true;
       const wait = add('bot', '답변을 쓰는 중입니다…');
       history.push({ role: 'user', content: text });
+      let asCard = false;
       try {
         let reply: string;
         if (demo) {
@@ -398,7 +498,7 @@ const show = Boolean(endpoint) || demo;
         }
         history.push({ role: 'assistant', content: reply });
         asked += 1;
-        await typeOut(wait, reply);
+        asCard = await showReply(wait, reply);
         if (asked >= MAX_QUESTIONS) showLimit();
       } catch (err) {
         history.pop();
@@ -407,7 +507,9 @@ const show = Boolean(endpoint) || demo;
       } finally {
         if (asked < MAX_QUESTIONS && !dailyDone) {
           send.disabled = false;
-          input.focus();
+          // 휴대전화에서는 자판이 카드를 가리지 않도록 내립니다. 다음 질문을 이미 쓰고 있으면 그대로 둡니다.
+          if (asCard && matchMedia('(pointer: coarse)').matches) { if (!input.value) input.blur(); }
+          else input.focus();
         }
       }
     });
@@ -483,6 +585,52 @@ const show = Boolean(endpoint) || demo;
   .chat-log :global(.md th), .chat-log :global(.md td) { border: 1px solid var(--c-line); padding: 7px 9px; text-align: left; vertical-align: top; }
   .chat-log :global(.md th) { background: var(--c-tint); font-weight: 700; white-space: nowrap; }
 
+  /* 답변 카드: 결론 상자, 핵심 칸, 할 일, 버튼 */
+  .chat-log :global(.ac) { width: min(100%, 680px); max-width: 100%; padding: 14px; display: flex; flex-direction: column; gap: 14px; }
+  .chat-log :global(.ac > *) { margin: 0; }
+  .chat-log :global(.ac svg) { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .chat-log :global(.ac-label) { display: flex; align-items: center; gap: 5px; font-size: 13.5px; font-weight: 600; color: var(--c-sub); line-height: 1.4; }
+  .chat-log :global(.ac-verdict) { padding: 14px 16px; border-radius: 12px; background: var(--c-tint); }
+  .chat-log :global(.ac-verdict .ac-label) { color: var(--c-main-d); }
+  .chat-log :global(.ac-verdict p) { margin: 4px 0 0; font-size: 19px; line-height: 1.5; font-weight: 700; color: var(--c-main-d); }
+  .chat-log :global(.ac-keys) { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+  .chat-log :global(.ac-keys > div) { padding: 11px 13px; border-radius: 10px; background: var(--c-soft); border: 1px solid var(--c-line); }
+  .chat-log :global(.ac-keys dd) { margin: 3px 0 0; line-height: 1.45; }
+  .chat-log :global(.ac-keys b) { display: block; font-weight: 700; }
+  .chat-log :global(.ac-keys small) { display: block; margin-top: 2px; font-size: 13px; color: var(--c-sub); }
+  .chat-log :global(.ac-text), .chat-log :global(.ac-todo) { padding: 0 4px; }
+  .chat-log :global(.ac-text > :last-child), .chat-log :global(.ac-todo > :last-child) { margin-bottom: 0; }
+  .chat-log :global(.ac-title) { margin: 0 0 4px; font-weight: 700; }
+  .chat-log :global(.ac-todo li) { margin: 6px 0; padding-left: 4px; }
+  .chat-log :global(.ac-todo li::marker) { font-weight: 700; color: var(--c-main); }
+  .chat-log :global(.ac-foot) { padding-top: 12px; border-top: 1px solid var(--c-line); }
+  .chat-log :global(.ac-next) { margin: 0 0 8px; font-size: 13.5px; color: var(--c-sub); }
+  .chat-log :global(.ac-acts) { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chat-log :global(.ac-acts > *) { display: inline-flex; align-items: center; gap: 6px; min-height: 42px; padding: 8px 14px; border-radius: 12px; cursor: pointer;
+    font: inherit; font-size: 15px; font-weight: 600; line-height: 1.35; text-align: left; text-decoration: none;
+    color: var(--c-main-d); background: var(--c-white); border: 1px solid var(--c-main); }
+  .chat-log :global(.ac-acts > :hover) { background: var(--c-tint); }
+  .chat-log :global(.ac-acts > .ac-tool) { background: var(--c-tint); }
+  .chat-log :global(.ac-acts > .ac-counsel) { color: #fff; background: var(--c-main); }
+  .chat-log :global(.ac-acts > .ac-tool:hover) { background: var(--c-line); }
+  .chat-log :global(.ac-acts > .ac-counsel:hover) { background: var(--c-main-d); }
+  @media (max-width: 480px) {
+    .chat-log :global(.ac) { padding: 12px; }
+    .chat-log :global(.ac-verdict p) { font-size: 18px; }
+    /* 좁은 화면에서는 칸을 한 줄씩 쌓고, 왼쪽에 이름을 둡니다. */
+    .chat-log :global(.ac-keys) { grid-template-columns: 1fr; gap: 6px; }
+    .chat-log :global(.ac-keys > div) { display: grid; grid-template-columns: 92px 1fr; gap: 8px; align-items: start; padding: 10px 12px; }
+    .chat-log :global(.ac-keys .ac-label) { padding-top: 2px; }
+    .chat-log :global(.ac-keys dd) { margin: 0; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .chat-log :global(.ac > *) { animation: ac-in .32s ease-out backwards; }
+    .chat-log :global(.ac > :nth-child(2)) { animation-delay: .12s; }
+    .chat-log :global(.ac > :nth-child(3)) { animation-delay: .24s; }
+    .chat-log :global(.ac > :nth-child(n + 4)) { animation-delay: .36s; }
+  }
+  @keyframes ac-in { from { opacity: 0; transform: translateY(6px); } }
+
   .chat-log .chat-try { display: flex; flex-wrap: wrap; gap: 8px; max-width: 100%; padding: 4px 0; white-space: normal; }
   .chat-try span { width: 100%; font-size: 13.5px; color: var(--c-sub); }
   .chat-try button { font: inherit; font-size: 15px; font-weight: 600; padding: 9px 16px; min-height: 42px; border-radius: 999px; cursor: pointer;
@@ -546,5 +694,5 @@ const show = Boolean(endpoint) || demo;
   .cr-foot { font-size: 12.5px; color: var(--c-sub); text-align: center; }
   .cr-foot a { color: inherit; }
   .chat-log[hidden], .chat-form[hidden], .chat-note[hidden] { display: none; }
-  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .sr, .chat-log :global(.sr) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 </style>
