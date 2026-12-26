@@ -21,15 +21,48 @@ const show = Boolean(endpoint) || demo;
       </header>
       <p class="chat-trust"><strong>미국 Anthropic사의 AI ‘Claude’</strong> 기반 · 20년 경력 노무사가 임금체불, 해고, 산재, 공무상재해에 맞춰 system prompting(시스템 프롬프팅)을 하고 법령과 고용노동부 공식 기준 자료를 정리했습니다.</p>
       <ol class="chat-log" aria-live="polite">
-        <li class="bot">안녕하세요. 임금체불·퇴직금, 해고, 산재, 공무상재해에 대해 궁금한 점을 짧게 물어보세요. 노무사의 답변이 필요하시면 아래 <strong>‘노무사에게 상담 신청 남기기’</strong> 버튼으로 신청을 남겨 주세요.</li>
+        <li class="bot">안녕하세요. 임금체불·퇴직금, 해고, 산재, 공무상재해에 대해 궁금한 점을 짧게 물어보세요. 노무사의 답변이 필요하시면 아래 <strong>‘노무사에게 상담 신청 남기기’</strong> 버튼으로 신청을 남겨 주세요.<br />급여명세서나 근로계약서는 <strong>‘사진 올리기’</strong>로 올려 물어보실 수 있습니다. <strong>사진은 하루 2장까지</strong>입니다.</li>
         <li class="chat-try">
           <span>눌러서 바로 물어보세요</span>
           {AREAS.map((a) => <button type="button" data-chat-open data-q={a.ask}>{a.askLabel}</button>)}
         </li>
       </ol>
       <div class="cr-bar">
-        <button type="button" class="cr-open">📝 노무사에게 상담 신청 남기기</button>
+        <button type="button" class="cr-open">📝 <span class="cr-long">노무사에게 </span>상담 신청 남기기</button>
+        <button type="button" class="ph-open">📷 사진 올리기 <small>하루 2장까지</small></button>
       </div>
+      <form class="ph-form" hidden>
+        <p class="cr-lead"><strong>사진으로 물어보기</strong> 급여명세서나 근로계약서를 찍어 올리면 AI가 읽고 답합니다.</p>
+        <p class="ph-limit"><b>사진은 하루 2장까지만</b> 올릴 수 있습니다. <span class="ph-left"></span></p>
+        <ul class="ph-rules">
+          <li><b>이름, 주민등록번호, 계좌번호, 회사 이름, 조합비</b>는 가려 주세요. 사진을 고른 뒤 ‘가리기’를 누르면 손가락으로 칠할 수 있습니다.</li>
+          <li><b>진단서, 진료기록, 신분증은 올리지 마세요.</b> 건강 서류는 상담 신청서로 문의해 주세요.</li>
+          <li>글자가 잘 보이게 밝은 곳에서 한 장에 한 쪽씩 찍어 주세요.</li>
+        </ul>
+        <fieldset class="cr-method"><legend>어떤 서류인가요?</legend>
+          <label><input type="radio" name="kind" value="급여명세서" checked /> 급여명세서</label>
+          <label><input type="radio" name="kind" value="근로계약서" /> 근로계약서</label>
+          <label><input type="radio" name="kind" value="그 밖의 서류" /> 그 밖의 서류</label>
+        </fieldset>
+        <div class="ph-pick">
+          <label class="ph-shoot">지금 찍기<input type="file" accept="image/*" capture="environment" /></label>
+          <label>사진 고르기<input type="file" accept="image/jpeg,image/png,image/webp" multiple /></label>
+        </div>
+        <div class="ph-list"></div>
+        <div class="cr-consent">
+          <label><input type="checkbox" name="consentUse" value="1" required /> <span><b>[필수]</b> 사진 속 개인정보의 수집·이용에 동의합니다.</span></label>
+          <p>목적: 사진을 읽고 질문에 답변 · 항목: 사진에 보이는 임금, 근로조건과 가리지 않은 이름·회사 이름 등 · 보유 기간: 사무소는 저장하지 않으며 답변을 만들면 바로 사라짐</p>
+          <label><input type="checkbox" name="consentAbroad" value="1" required /> <span><b>[필수]</b> 사진을 미국 Anthropic으로 보내는 것(국외 이전)에 동의합니다.</span></label>
+          <p>받는 곳: Anthropic, PBC(미국, privacy@anthropic.com) · 항목: 올린 사진과 질문 · 시기와 방법: ‘보내기’를 누를 때 Cloudflare 서버를 거쳐 인터넷으로 전송 · 목적: AI 답변 생성 · 보유 기간: 30일 안에 자동 삭제(이용정책 위반으로 분류되면 최대 2년, 법령상 의무가 있으면 그 기간)</p>
+          <p>동의하지 않으셔도 됩니다. 그때는 사진만 올릴 수 없고, 글로 묻거나 전화로 상담하실 수 있습니다.</p>
+        </div>
+        <p class="cr-msg" role="status"></p>
+        <div class="cr-actions">
+          <button type="button" class="cr-cancel">대화로 돌아가기</button>
+          <button type="submit" class="cr-send">사진 붙이기</button>
+        </div>
+        <p class="cr-foot"><a href="/privacy/">개인정보 처리방침</a></p>
+      </form>
       <form class="cr-form" hidden>
         <p class="cr-lead"><strong>노무사에게 상담 신청</strong> 남겨 주신 내용은 노무사에게 바로 전달되며, 고르신 방법으로 연락드립니다. <b>근로자 상담은 무료</b>입니다.</p>
         <p class="cr-warn">※ 주민등록번호, 계좌번호, 사업장 상세주소는 적지 마세요.</p>
@@ -64,13 +97,14 @@ const show = Boolean(endpoint) || demo;
         </div>
         <p class="cr-foot"><a href="/privacy/">개인정보 처리방침</a> · 신청 내용은 상담 신청서(Google 설문지)로 전달됩니다.</p>
       </form>
+      <div class="ph-chips" hidden></div>
       <form class="chat-form">
         <label class="sr" for="chat-input">질문</label>
         <textarea id="chat-input" rows="2" maxlength="800" placeholder="예: 문자로 해고 통보를 받았어요" required></textarea>
         <button type="button" class="chat-mic" aria-label="말로 질문하기" aria-pressed="false" title="말로 질문하기" hidden>🎤</button>
         <button type="submit" aria-label="보내기">보내기</button>
       </form>
-      <p class="chat-note"><strong class="chat-safe">🔒 이 홈페이지는 상담 대화 내용을 저장하지 않습니다.</strong> AI 일반 안내이며 법률 자문이 아닙니다. 대화창에는 이름·연락처·병명 같은 개인정보를 쓰지 마시고, 연락처는 상담 신청서에만 적어 주세요. <a href="/privacy/">개인정보 처리방침</a></p>
+      <p class="chat-note"><strong class="chat-safe">🔒 이 홈페이지는 상담 대화 내용을 저장하지 않습니다.</strong> AI 일반 안내이며 법률 자문이 아닙니다. 올린 사진도 저장하지 않습니다. 대화창에는 이름·연락처·병명 같은 개인정보를 쓰지 마시고, 연락처는 상담 신청서에만 적어 주세요. <a href="/privacy/">개인정보 처리방침</a></p>
     </section>
   </div>
 )}
@@ -78,6 +112,7 @@ const show = Boolean(endpoint) || demo;
 <script>
   import { ALL_TOOLS } from '../data/calculators';
   import { parseCard, type Card } from './chatCard';
+  import { PhotoEditor } from './chatPhoto';
 
   const MAX_QUESTIONS = 20; // 한 대화에서 받는 질문 수 상한(토큰 절약)
   const DEMO_REPLY =
@@ -95,6 +130,8 @@ const show = Boolean(endpoint) || demo;
     const send = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
     const mic = form.querySelector<HTMLButtonElement>('.chat-mic')!;
     const history: { role: 'user' | 'assistant'; content: string }[] = [];
+    let asked = 0;
+    let dailyDone = false;
 
     const toggle = (on: boolean) => {
       panel.hidden = !on;
@@ -136,6 +173,7 @@ const show = Boolean(endpoint) || demo;
     const showCr = (on: boolean, from: HTMLElement = crOpen) => {
       if (on) crFrom = from;
       cr.hidden = !on;
+      chips.hidden = on || photos.length === 0;
       log.hidden = on;
       form.hidden = on;
       crBar.hidden = on;
@@ -144,6 +182,123 @@ const show = Boolean(endpoint) || demo;
       else crFrom.focus();
     };
     crOpen.addEventListener('click', () => showCr(true));
+
+    // 사진 올리기: 기기 안에서 줄이고 가린 뒤, 다음 질문 하나에만 붙여 보냅니다. 어디에도 저장하지 않습니다.
+    const PHOTO_MAX = 2; // worker/src/photo.ts 의 PHOTO_DAILY_MAX 와 함께 고칩니다.
+    const PHOTO_ASK: Record<string, string> = {
+      '급여명세서': '제 급여명세서입니다. 최저임금, 수당, 공제에 이상한 점이 없는지 봐 주세요.',
+      '근로계약서': '제 근로계약서입니다. 빠진 내용이나 저에게 불리한 조항이 없는지 봐 주세요.',
+      '그 밖의 서류': '이 서류에 어떤 내용이 있고 무엇을 확인해야 하는지 알려 주세요.',
+    };
+    const ph = root.querySelector<HTMLFormElement>('.ph-form')!;
+    const phOpen = root.querySelector<HTMLButtonElement>('.ph-open')!;
+    const phList = ph.querySelector<HTMLElement>('.ph-list')!;
+    const phLeft = ph.querySelector<HTMLElement>('.ph-left')!;
+    const phMsg = ph.querySelector<HTMLElement>('.cr-msg')!;
+    const phSend = ph.querySelector<HTMLButtonElement>('.cr-send')!;
+    const phInputs = [...ph.querySelectorAll<HTMLInputElement>('input[type="file"]')];
+    const chips = root.querySelector<HTMLElement>('.ph-chips')!;
+    let editors: PhotoEditor[] = [];
+    let photos: { blob: Blob; url: string }[] = []; // 다음 질문에 붙일 사진
+    let photoLeft = PHOTO_MAX;
+    const phSay = (text: string, bad = false) => { phMsg.classList.toggle('bad', bad); phMsg.textContent = text; };
+    const setLeft = (n: number) => {
+      photoLeft = n;
+      phLeft.textContent = n > 0 ? `오늘 ${n}장 남았습니다.` : '오늘은 2장을 모두 쓰셨습니다. 글로 하는 질문은 계속하실 수 있습니다.';
+      phInputs.forEach((i) => { i.disabled = n <= 0; });
+      phSend.disabled = n <= 0;
+    };
+    const showPh = (on: boolean) => {
+      ph.hidden = !on;
+      [log, form, crBar, note].forEach((x) => { x.hidden = on; });
+      chips.hidden = on || photos.length === 0;
+      if (!on) return;
+      phSay('');
+      ph.scrollTop = 0;
+      if (demo) { setLeft(photoLeft); return; }
+      fetch(new URL('/photo-left', endpoint).href)
+        .then((res) => (res.ok ? res.json() : null))
+        .then((d) => { if (typeof d?.left === 'number') setLeft(d.left); })
+        .catch(() => {}); // 남은 장수를 못 읽어도 올릴 때 서버가 다시 확인합니다.
+    };
+    const attach = (list: typeof photos) => {
+      photos = list;
+      const x = document.createElement('button');
+      x.type = 'button';
+      x.textContent = '사진 빼기';
+      x.addEventListener('click', () => { dropPhotos(); input.focus(); });
+      chips.replaceChildren(...thumbs(list), `사진 ${list.length}장을 붙였습니다. 질문을 확인하고 ‘보내기’를 눌러 주세요.`, x);
+      chips.hidden = false;
+    };
+    const dropPhotos = () => { photos = []; chips.replaceChildren(); chips.hidden = true; };
+    const drawList = () => {
+      phList.replaceChildren(...editors.map((ed, i) => {
+        const fig = document.createElement('figure');
+        const btn = (text: string, run: () => void) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = text;
+          b.addEventListener('click', run);
+          return b;
+        };
+        const mask = btn('', () => { ed.masking = !ed.masking; sync(); });
+        const undo = btn('되돌리기', () => ed.undo());
+        const tip = document.createElement('p');
+        const sync = () => {
+          mask.textContent = ed.masking ? '가리기 끝' : '가리기';
+          mask.setAttribute('aria-pressed', String(ed.masking));
+          ed.canvas.classList.toggle('on', ed.masking);
+          undo.hidden = ed.masked === 0;
+          tip.textContent = ed.masking ? '가릴 곳을 손가락(마우스)으로 끌어 주세요.' : ed.masked ? `${ed.masked}곳을 가렸습니다.` : '아직 가린 곳이 없습니다.';
+        };
+        ed.onChange = sync;
+        sync();
+        ed.canvas.setAttribute('role', 'img');
+        ed.canvas.setAttribute('aria-label', `올릴 사진 ${i + 1}`);
+        const bar = document.createElement('div');
+        bar.append(mask, undo, btn('빼기', () => { editors.splice(i, 1); drawList(); }));
+        fig.append(bar, tip, ed.canvas);
+        return fig;
+      }));
+    };
+    phInputs.forEach((pick) => pick.addEventListener('change', async () => {
+      const files = [...(pick.files ?? [])];
+      pick.value = '';
+      phSay('');
+      for (const file of files) {
+        if (editors.length >= photoLeft) { phSay(`오늘 올릴 수 있는 사진은 ${photoLeft}장입니다. 다른 사진을 올리려면 먼저 하나를 빼 주세요.`, true); break; }
+        try { editors.push(await PhotoEditor.open(file)); }
+        catch { phSay('이 파일은 열 수 없습니다. JPG나 PNG 사진, 또는 화면을 캡처한 사진으로 올려 주세요.', true); }
+      }
+      drawList();
+    }));
+    phOpen.addEventListener('click', () => { if (!dailyDone && asked < MAX_QUESTIONS) showPh(true); });
+    ph.querySelector('.cr-cancel')!.addEventListener('click', () => { showPh(false); phOpen.focus(); });
+    ph.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!editors.length) { phSay('사진을 먼저 골라 주세요.', true); return; }
+      phSend.disabled = true;
+      try {
+        photos = await Promise.all(editors.map(async (ed) => {
+          const blob = await ed.toJpeg();
+          return { blob, url: URL.createObjectURL(blob) };
+        }));
+      } catch { phSay('사진을 준비하지 못했습니다. 다른 사진으로 다시 해 주세요.', true); return; }
+      finally { phSend.disabled = false; }
+      const kind = String(new FormData(ph).get('kind'));
+      editors = [];
+      phList.replaceChildren();
+      attach(photos);
+      showPh(false);
+      if (!input.value.trim()) input.value = PHOTO_ASK[kind] ?? '';
+      input.focus();
+    });
+    const thumbs = (list: { url: string }[]) => list.map((p, i) => {
+      const img = document.createElement('img');
+      img.src = p.url;
+      img.alt = `붙인 사진 ${i + 1}`;
+      return img;
+    });
     crCancel.addEventListener('click', () => showCr(false));
     cr.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -182,8 +337,6 @@ const show = Boolean(endpoint) || demo;
       }
     });
 
-    let asked = 0;
-    let dailyDone = false;
     // 질문 20번을 채우거나 하루 한도(40번)를 다 쓰면 입력을 막고 전화·상담 신청으로 안내합니다.
     const showLimit = (daily = false) => {
       const li = document.createElement('li');
@@ -359,6 +512,11 @@ const show = Boolean(endpoint) || demo;
             dl.append(el('div', '', el('dt', 'ac-label', icon(cellIcon(c.label)), c.label), dd));
           });
           frag.append(dl);
+        } else if (b.kind === 'read') {
+          const dl = el('dl', '');
+          b.cells.forEach((c) => dl.append(el('div', '', el('dt', '', c.label), el('dd', '', [c.value, c.basis].filter(Boolean).join(' · ')))));
+          frag.append(el('div', 'ac-read', el('p', 'ac-title', '사진에서 읽은 내용'), dl,
+            el('p', 'ac-next', '잘못 읽은 곳이 있으면 맞는 숫자를 글로 적어 주세요. 다시 답해 드립니다.')));
         } else {
           const box = el('div', b.kind === 'todo' ? 'ac-todo' : 'ac-text');
           if (b.kind === 'todo') box.append(el('p', 'ac-title', '지금 할 일'));
@@ -463,15 +621,18 @@ const show = Boolean(endpoint) || demo;
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (rec) { try { rec.abort(); } catch {} }
-      const text = input.value.trim();
-      if (!text) return;
+      const typed = input.value.trim();
+      if (!typed) return;
       if (dailyDone) return;
       if (asked >= MAX_QUESTIONS) { if (!input.disabled) showLimit(); return; }
       log.querySelector('.chat-try')?.remove();
-      add('user', text);
+      const sent = photos; // 사진은 이 질문에만 붙고, 이어지는 질문에는 다시 보내지 않습니다.
+      const text = sent.length ? `[사진 ${sent.length}장] ${typed}`.slice(0, 800) : typed;
+      const mine = add('user', typed);
+      if (sent.length) { mine.prepend(...thumbs(sent)); dropPhotos(); }
       input.value = '';
       send.disabled = true;
-      const wait = add('bot', '답변을 쓰는 중입니다…');
+      const wait = add('bot', sent.length ? '사진을 읽고 답변을 쓰는 중입니다. 글로 물을 때보다 조금 더 걸립니다…' : '답변을 쓰는 중입니다…');
       history.push({ role: 'user', content: text });
       let asCard = false;
       try {
@@ -480,12 +641,20 @@ const show = Boolean(endpoint) || demo;
           await new Promise((r) => setTimeout(r, 700));
           reply = DEMO_REPLY;
         } else {
-          const res = await fetch(endpoint, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ messages: history }),
-          });
+          const body = JSON.stringify({ messages: history });
+          const init: RequestInit = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body };
+          if (sent.length) {
+            const fd = new FormData();
+            fd.set('body', body);
+            fd.set('consentUse', '1'); // 두 동의 칸에 표시해야만 사진을 붙일 수 있습니다.
+            fd.set('consentAbroad', '1');
+            sent.forEach((p, i) => fd.append('photo', p.blob, `${i + 1}.jpg`));
+            init.headers = {};
+            init.body = fd;
+          }
+          const res = await fetch(endpoint, init);
           const data = await res.json().catch(() => ({}));
+          if (typeof data.photo_left === 'number') setLeft(data.photo_left);
           if (data.daily_limit) {
             history.pop();
             wait.remove();
@@ -498,12 +667,15 @@ const show = Boolean(endpoint) || demo;
         }
         history.push({ role: 'assistant', content: reply });
         asked += 1;
+        if (sent.length) setLeft(Math.max(0, photoLeft - sent.length));
         asCard = await showReply(wait, reply);
         if (asked >= MAX_QUESTIONS) showLimit();
       } catch (err) {
         history.pop();
         wait.textContent = (err instanceof Error && err.message) || '잠시 답변을 드릴 수 없습니다. 전화로 문의해 주세요.';
         wait.classList.add('err');
+        if (!input.value) input.value = typed; // 다시 적지 않아도 되게 돌려놓습니다.
+        if (sent.length && sent.length <= photoLeft) attach(sent);
       } finally {
         if (asked < MAX_QUESTIONS && !dailyDone) {
           send.disabled = false;
@@ -603,6 +775,12 @@ const show = Boolean(endpoint) || demo;
   .chat-log :global(.ac-title) { margin: 0 0 4px; font-weight: 700; }
   .chat-log :global(.ac-todo li) { margin: 6px 0; padding-left: 4px; }
   .chat-log :global(.ac-todo li::marker) { font-weight: 700; color: var(--c-main); }
+  .chat-log :global(.ac-read) { padding: 12px 14px; border-radius: 12px; border: 1px dashed var(--c-line); font-size: 15px; }
+  .chat-log :global(.ac-read dl) { margin: 0 0 10px; }
+  .chat-log :global(.ac-read dl > div) { display: flex; justify-content: space-between; gap: 14px; padding: 6px 0; border-bottom: 1px solid var(--c-line); line-height: 1.45; }
+  .chat-log :global(.ac-read dt) { color: var(--c-sub); flex: none; max-width: 45%; }
+  .chat-log :global(.ac-read dd) { margin: 0; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+  .chat-log :global(.ac-read .ac-next) { margin: 0; }
   .chat-log :global(.ac-foot) { padding-top: 12px; border-top: 1px solid var(--c-line); }
   .chat-log :global(.ac-next) { margin: 0 0 8px; font-size: 13.5px; color: var(--c-sub); }
   .chat-log :global(.ac-acts) { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -656,11 +834,50 @@ const show = Boolean(endpoint) || demo;
   .chat-note a { color: inherit; }
   .chat-safe { display: block; color: var(--c-main-d); font-weight: 700; font-size: 12.5px; margin-bottom: 2px; }
   @media (prefers-reduced-motion: reduce) { .chat-open { transition: none; } .chat-open:hover { transform: none; } }
-  .cr-bar { display: flex; justify-content: center; padding: 10px var(--gutter) 0; background: var(--c-white); border-top: 1px solid var(--c-line); }
+  .cr-bar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; padding: 10px var(--gutter) 0; background: var(--c-white); border-top: 1px solid var(--c-line); }
   .cr-bar[hidden] { display: none; }
   .cr-open { border: 0; background: var(--c-tint); color: var(--c-main-d); font: inherit; font-weight: 700;
     font-size: 15px; padding: 9px 20px; min-height: 42px; border-radius: 999px; cursor: pointer; }
   .cr-open:hover { background: var(--c-line); }
+  .ph-open { border: 1px solid var(--c-main); background: var(--c-white); color: var(--c-main-d); font: inherit; font-weight: 700;
+    font-size: 15px; padding: 9px 18px; min-height: 42px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+  .ph-open:hover { background: var(--c-tint); }
+  .ph-open small { font-size: 12.5px; font-weight: 600; margin-left: 2px; }
+  @media (max-width: 560px) {
+    .cr-bar { gap: 6px; }
+    .cr-long { display: none; }
+    .cr-open, .ph-open { flex: 1 1 auto; padding: 9px 8px; font-size: 14px; white-space: nowrap; }
+    .ph-open small { font-size: 12px; }
+  }
+  .ph-form { flex: 1; overflow-y: auto; padding: 18px var(--gutter) 20px; display: flex; flex-direction: column; gap: 14px; font-size: 15.5px; background: var(--c-soft); }
+  .ph-form[hidden], .ph-chips[hidden] { display: none; }
+  .ph-form p { margin: 0; }
+  .ph-form input { accent-color: var(--c-main); }
+  .ph-limit { padding: 11px 14px; border-radius: 12px; background: var(--c-tint); color: var(--c-main-d); line-height: 1.5; }
+  .ph-rules { margin: 0; padding-left: 1.2em; line-height: 1.6; }
+  .ph-rules li + li { margin-top: 5px; }
+  .ph-pick { display: flex; gap: 8px; }
+  .ph-pick label { position: relative; overflow: hidden; flex: 1; display: grid; place-items: center; min-height: 52px; border-radius: 12px; cursor: pointer;
+    font-weight: 700; color: var(--c-main-d); background: var(--c-white); border: 1.5px dashed var(--c-main); }
+  .ph-pick label:hover { background: var(--c-tint); }
+  .ph-pick label:has(input:focus-visible) { outline: 3px solid var(--c-main); outline-offset: 2px; }
+  .ph-pick label:has(input:disabled) { opacity: 0.5; cursor: not-allowed; }
+  .ph-pick input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: inherit; }
+  @media (pointer: fine) { .ph-shoot { display: none !important; } }
+  .ph-list { display: flex; flex-wrap: wrap; gap: 14px; }
+  .ph-list:empty { display: none; }
+  .ph-list :global(figure) { margin: 0; flex: 1 1 280px; max-width: 460px; display: flex; flex-direction: column; gap: 8px; }
+  .ph-list :global(figure div) { display: flex; gap: 8px; }
+  .ph-list :global(figure p) { font-size: 13.5px; color: var(--c-sub); }
+  .ph-list :global(canvas) { width: 100%; height: auto; border-radius: 10px; border: 2px solid var(--c-line); background: var(--c-white); }
+  .ph-list :global(canvas.on) { border-color: var(--c-main); touch-action: none; cursor: crosshair; }
+  .ph-list :global(button), .ph-chips :global(button) { font: inherit; font-size: 14.5px; font-weight: 700; padding: 8px 14px; min-height: 40px; border-radius: 10px; cursor: pointer;
+    color: var(--c-main-d); background: var(--c-white); border: 1px solid var(--c-main); }
+  .ph-list :global(button[hidden]) { display: none; }
+  .ph-list :global(button[aria-pressed='true']) { color: #fff; background: var(--c-main); }
+  .ph-chips { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 10px var(--gutter) 0; font-size: 14px; line-height: 1.45; color: var(--c-main-d); background: var(--c-white); }
+  .ph-chips :global(img) { width: 44px; height: 44px; object-fit: cover; object-position: top; border-radius: 8px; border: 1px solid var(--c-line); }
+  .chat-log :global(.user img) { display: block; width: 120px; max-height: 160px; object-fit: cover; object-position: top; border-radius: 10px; margin: 2px 0 8px; }
   .cr-form { flex: 1; overflow-y: auto; padding: 18px var(--gutter) 20px; display: flex; flex-direction: column; gap: 14px; font-size: 15.5px; background: var(--c-soft); }
   .cr-form[hidden] { display: none; }
   .cr-form p { margin: 0; }

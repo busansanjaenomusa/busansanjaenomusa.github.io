@@ -1,4 +1,4 @@
-// 상담봇 답변의 [결론]·[핵심]·[설명]·[할 일]·[이어서]·[계산기] 표시를 읽어 카드 재료로 나눕니다.
+// 상담봇 답변의 [결론]·[핵심]·[설명]·[할 일]·[읽은 내용]·[이어서]·[계산기] 표시를 읽어 카드 재료로 나눕니다.
 // 표시 형식은 worker/src/prompt.ts 의 '답변 모양'과 짝입니다. 한쪽을 바꾸면 다른 쪽도 함께 고칩니다.
 // 표시가 하나도 없으면 null을 돌려주고, 그때는 지금까지처럼 일반 글로 보여 줍니다.
 // 형식에서 벗어난 줄은 버리지 않고 일반 글(text)로 남겨서 답변 내용이 사라지지 않게 합니다.
@@ -7,11 +7,12 @@ export type KeyCell = { label: string; value: string; basis: string };
 export type Block =
   | { kind: 'verdict'; text: string }
   | { kind: 'keys'; cells: KeyCell[] }
+  | { kind: 'read'; cells: KeyCell[] } // 사진에서 읽은 항목과 값
   | { kind: 'todo'; text: string }
   | { kind: 'text'; text: string };
 export type Card = { blocks: Block[]; asks: string[]; tools: string[] };
 
-const LABEL = /^\s*(?:#{1,6}\s*)?(?:\*\*)?\[\s*(결론|핵심|설명|(?:지금\s*)?할\s*일|이어서(?:\s*물어보기)?|계산기)\s*\](?:\*\*)?\s*:?\s*(.*)$/;
+const LABEL = /^\s*(?:#{1,6}\s*)?(?:\*\*)?\[\s*(결론|핵심|설명|(?:지금\s*)?할\s*일|(?:사진에서\s*)?읽은\s*내용|이어서(?:\s*물어보기)?|계산기)\s*\](?:\*\*)?\s*:?\s*(.*)$/;
 const BULLET = /^(?:[-*•]|\d+[.)])\s+/;
 const TABLE_RULE = /^\|?[\s:|-]*-{2,}[\s:|-]*$/;
 const MAX_ASKS = 3;
@@ -49,7 +50,7 @@ export function parseCard(raw: string, toolTitles: string[]): Card | null {
       while (end < lines.length && lines[end].trim()) end++;
       card.blocks.push({ kind: 'verdict', text: plain(lines.slice(start, end).map((l) => l.trim().replace(BULLET, '')).join(' ')) });
       text(lines.slice(end));
-    } else if (name === '핵심') {
+    } else if (name === '핵심' || name.endsWith('읽은내용')) {
       const cells: KeyCell[] = [];
       const rest: string[] = [];
       for (const l of lines) {
@@ -59,7 +60,7 @@ export function parseCard(raw: string, toolTitles: string[]): Card | null {
         if (label && value) cells.push({ label, value, basis: basis.join(' · ') });
         else rest.push(l);
       }
-      if (cells.length) card.blocks.push({ kind: 'keys', cells });
+      if (cells.length) card.blocks.push({ kind: name === '핵심' ? 'keys' : 'read', cells });
       text(rest);
     } else if (name.endsWith('할일')) {
       let last = lines.length - 1;
