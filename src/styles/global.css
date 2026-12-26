@@ -380,3 +380,142 @@ h2.title { font-size: clamp(24px, 3vw, 30px); }
   border:1px solid rgb(255 255 255 / .16);text-decoration:none}
 .footer-channels a:hover{background:rgb(255 255 255 / .16);border-color:var(--gold)}
 @media (prefers-reduced-motion:reduce){.channel-card a{transition:none}.channel-card a:hover{transform:none}}
+
+/* 네 분야(임금체불·해고·산재·공무상재해) 구조 */
+.nav-sep { flex: none; width: 1px; height: 18px; margin: 0 6px; background: var(--line); }
+.nav a.area { font-weight: 700; }
+.nav a { padding: 8px 10px; }
+.nav-cta { flex: none; padding: 9px 14px; border-radius: 8px; font-size: 15.5px; font-weight: 600; white-space: nowrap; text-decoration: none; background: var(--brand); color: #fff; }
+.nav-cta:hover { background: var(--brand-strong); color: #fff; }
+.site-header .nav { margin-left: auto; }
+.nb { display: inline-block; }
+a[href^='tel:'] { white-space: nowrap; }
+/* 휴대전화에서 글 옆 여백이 사라지던 것과 카드 사진이 끝까지 차지 않던 것을 바로잡습니다 */
+.read.article-head { padding-left: 20px; padding-right: 20px; }
+.area-card img { max-width: none; }
+.contact .fee-note { margin-top: 8px; }
+.section.deep + .section.channels { padding-top: 72px; }
+@media (prefers-color-scheme: dark) { .nav-cta, .nav-cta:hover { color: #0f1411; } }
+@media (max-width: 900px) {
+  .site-header .wrap { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; padding-top: 10px; padding-bottom: 6px; }
+  .site-header .nav { grid-column: 1 / -1; order: 3; margin: 0 -8px; }
+  .nav a { padding: 7px 9px; font-size: 15.5px; }
+  .nav-cta { padding: 8px 13px; font-size: 15px; }
+}
+/* 메뉴가 옆으로 더 있다는 것을 오른쪽 끝을 흐리게 해서 보여 줍니다 */
+@media (max-width: 520px) {
+  .site-header .nav { margin-right: -20px; padding-right: 28px; -webkit-mask-image: linear-gradient(90deg, #000 86%, transparent); mask-image: linear-gradient(90deg, #000 86%, transparent); scrollbar-width: none; }
+  .hero { padding: 48px 0 108px; }
+  .hero .meta { display: none; }
+}
+.trust-row.four { grid-template-columns: repeat(4, 1fr); }
+a.trust-item { text-decoration: none; transition: background-color .15s; }
+a.trust-item:hover { background: var(--soft); }
+a.trust-item:first-child { border-radius: 16px 0 0 16px; }
+a.trust-item:last-child { border-radius: 0 16px 16px 0; }
+.trust-item strong { font-size: 19px; }
+@media (max-width: 800px) {
+  .trust-row.four { grid-template-columns: 1fr 1fr; }
+  .trust-row.four .trust-item { padding: 16px; border-radius: 0; }
+  .trust-row.four .trust-item:nth-child(2) { border-top: 0; }
+  .trust-row.four .trust-item:nth-child(even) { border-left: 1px solid var(--line); }
+}
+.areas.four { grid-template-columns: repeat(4, 1fr); gap: 20px; }
+@media (max-width: 1000px) { .areas.four { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 600px) { .areas.four { grid-template-columns: 1fr; } }
+.areas.four .area-card { display: flex; flex-direction: column; }
+.areas.four .area-card ul { flex: 1; }
+.area-more { display: inline-block; margin-top: 14px; font-weight: 700; text-decoration: none; }
+.section.deep .area-more { color: #e9d9ae; }
+.section.deep .area-more:hover { color: #fff; }
+/* 분야별 사진: 네 축은 같은 크기로 첫 줄, 나머지 셋은 둘째 줄 */
+.photo-tiles { grid-template-columns: repeat(12, 1fr); }
+.photo-tiles li { grid-column: span 3; }
+.photo-tiles li:nth-child(n + 5) { grid-column: span 4; }
+@media (max-width: 800px) { .photo-tiles li { grid-column: span 6; } .photo-tiles li:nth-child(n + 5) { grid-column: span 6; } .photo-tiles li:last-child:nth-child(odd) { grid-column: span 12; } }
+.footer-areas { display: grid !important; grid-template-columns: repeat(4, 1fr); gap: 10px !important; margin-bottom: 32px; padding-bottom: 28px; border-bottom: 1px solid rgba(255,255,255,.14); }
+.footer-areas a { display: flex; flex-direction: column; text-decoration: none; line-height: 1.5; }
+.footer-areas strong { font-size: 16px; }
+.footer-areas a:hover strong { color: var(--gold); }
+@media (max-width: 700px) { .footer-areas { grid-template-columns: 1fr 1fr; gap: 16px 12px !important; } }
+
+/* 분야별 쪽 위 안내 */
+.area-intro { margin: 0 0 40px; padding: 26px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow-sm); }
+.area-intro > p { margin: 8px 0 18px; color: var(--muted); }
+.area-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+.area-cols h3 { margin: 0 0 6px; font-size: 16.5px; }
+.area-cols ul { margin: 0; padding-left: 1.1em; color: var(--muted); font-size: 16px; }
+@media (max-width: 600px) { .area-cols { grid-template-columns: 1fr; } .area-intro { padding: 20px; } }
+.area-intro .actions, .cta-box .actions, .article-head > .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.area-intro .grid { margin-top: 20px; }
+.btn { cursor: pointer; font-family: inherit; }
+.list-title { margin: 0 0 14px; }
+.route-card { display: flex; flex-direction: column; gap: 2px; margin: 0 0 20px; padding: 16px 18px; border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: 12px; background: var(--tint); color: var(--ink); text-decoration: none; }
+.route-card:hover { border-color: var(--gold); color: var(--ink); }
+.route-card span { color: var(--muted); font-size: 15.5px; }
+
+/* 부당해고 사건 안내 */
+.promise { font-size: clamp(27px, 5vw, 40px) !important; line-height: 1.35; }
+.fee-box { margin: 24px 0; padding: 24px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow-md); }
+.fee-box h2 { margin: 0 0 12px; font-size: 22px; }
+.fee-box h2 small { font-size: 15px; font-weight: 500; color: var(--muted); }
+.fee-table { width: 100%; border-collapse: collapse; }
+.fee-table th, .fee-table td { padding: 12px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.fee-table thead th { padding-top: 0; font-size: 14px; font-weight: 600; color: var(--muted); }
+.fee-table tbody th { width: 50%; font-weight: 500; }
+.fee-table td strong { display: block; font-size: 19px; color: var(--brand); }
+.fee-table td span { font-size: 14.5px; color: var(--muted); }
+.fee-zero { margin: 14px 0 0; padding: 10px 14px; border-radius: 10px; background: var(--tint); }
+.fee-notes { margin: 14px 0 0; padding-left: 1.1em; font-size: 15px; color: var(--muted); }
+.fee-notes li { margin: 4px 0; }
+@media (max-width: 520px) { .fee-box { padding: 20px 16px; } .fee-table th, .fee-table td { padding: 11px 4px; } .fee-table tbody th { width: 48%; font-size: 16px; } }
+.deadline { margin: 0 0 20px; padding: 12px 16px; border-left: 4px solid var(--gold); border-radius: 0 12px 12px 0; background: var(--tint); }
+.steps { margin: 0 0 1.25em; }
+.steps > div { display: grid; grid-template-columns: 96px 1fr; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.steps dt { font-weight: 700; color: var(--brand); }
+.steps dd { margin: 0; }
+.steps dd span { display: block; font-size: 15.5px; color: var(--muted); }
+@media (max-width: 520px) { .steps > div { grid-template-columns: 1fr; gap: 2px; } }
+.faq { border-bottom: 1px solid var(--line); }
+.faq summary { padding: 14px 0; font-weight: 600; cursor: pointer; }
+.faq p { margin: 0 0 16px; color: var(--muted); }
+.law-note { margin-top: 28px !important; font-size: 14.5px; line-height: 1.7; color: var(--muted); }
+.cta-box { margin: 16px 0 48px; padding: 26px; border: 1px solid var(--line); border-radius: 16px; background: var(--tint); }
+.cta-box h2 { margin: 0 0 6px; font-size: 22px; }
+.cta-box p { margin: 0 0 14px; }
+.cta-box .muted { margin: 16px 0 0; font-size: 15px; }
+
+/* 부당해고 첫 상담 질문지 */
+.form-warn { margin: 0 0 20px; font-size: 15.5px; color: var(--muted); }
+.qform { display: flex; flex-direction: column; gap: 22px; margin-bottom: 56px; }
+.qform[hidden] { display: none; }
+.qform fieldset { margin: 0; padding: 22px; min-width: 0; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow-sm); }
+.qform legend { float: left; width: 100%; margin: 0 0 14px; padding: 0; font-size: 19px; font-weight: 700; }
+.qform legend + * { clear: both; }
+.qform legend span, .qform .q > span:not(.q-label) { font-size: 14px; font-weight: 500; color: var(--muted); }
+.qform .q { display: block; margin: 0 0 18px; font-weight: 600; font-size: 16.5px; }
+.qform .q:last-child { margin-bottom: 0; }
+.qform em { margin-left: 4px; font-size: 13px; font-style: normal; font-weight: 600; color: var(--eyebrow); }
+.qform small { display: block; margin-top: 6px; font-size: 14px; font-weight: 400; color: var(--muted); }
+.qform input:not([type='radio']):not([type='checkbox']), .qform select, .qform textarea { display: block; width: 100%; margin-top: 8px; padding: 11px 13px; min-height: 48px; font: inherit; font-weight: 400; color: var(--ink); background: var(--bg); border: 1px solid color-mix(in srgb, var(--muted) 45%, var(--line)); border-radius: 10px; }
+.qform textarea { resize: vertical; line-height: 1.6; }
+.qform .opts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.qform .opts label { display: inline-flex; align-items: center; gap: 7px; min-height: 46px; padding: 8px 14px; font-size: 16px; font-weight: 500; border: 1px solid color-mix(in srgb, var(--muted) 45%, var(--line)); border-radius: 10px; background: var(--bg); cursor: pointer; }
+.qform .opts label:has(input:checked) { border-color: var(--brand); background: var(--tint); font-weight: 700; }
+.qform input[type='radio'], .qform input[type='checkbox'] { width: 18px; height: 18px; margin: 0; flex: none; accent-color: var(--brand); }
+.qform .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+.qform .two .q { margin-bottom: 18px; }
+@media (max-width: 560px) { .qform .two { grid-template-columns: 1fr; } .qform fieldset { padding: 18px 16px; } }
+.qform .consent { font-size: 15.5px; }
+.qform .consent label { display: flex; align-items: flex-start; gap: 9px; font-weight: 500; }
+.qform .consent label input { margin-top: 4px; }
+.qform .consent ul { margin: 8px 0; padding-left: 1.3em; font-size: 14.5px; color: var(--muted); }
+.qform .consent p { margin: 0; font-size: 14.5px; color: var(--muted); }
+.qhp { position: absolute !important; left: -9999px; width: 1px !important; height: 1px; opacity: 0; }
+.qmsg { margin: 0; min-height: 1.5em; }
+.qmsg:empty { display: none; }
+.qmsg.bad { color: #b4432f; font-weight: 600; }
+@media (prefers-color-scheme: dark) { .qmsg.bad { color: #f0907c; } }
+.qsend { min-height: 54px; font-size: 18px; }
+.qsend:disabled { opacity: .6; cursor: wait; }
+.qnote { margin: 0; font-size: 14.5px; }

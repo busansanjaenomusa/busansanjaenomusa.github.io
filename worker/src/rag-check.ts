@@ -13,10 +13,22 @@ const KEEP_OK = 30 * 24 * 3600;
 const KEEP_PROBLEM = 60;
 
 // 방문자가 실제로 쓸 법한 말투의 질문과, 그때 검색되어야 하는 조각(하나라도 나오면 통과)입니다.
+// 네 분야(임금체불·해고·산재·공무상 재해)를 고르게 봅니다. 새 자료가 들어와 같은 답을 하는 조각이 늘면 expect에 더합니다.
+// 주의: 여기서 pass는 expect ID 중 하나라도 검색되는지만 보는 것입니다. 실제 답변이 정확한지(금액·기한·예외),
+// 보수표 경계값·공무원 신분 구분처럼 정적 지식·지침에 담긴 내용이 답변에 맞게 나오는지는 이 점검으로 알 수 없습니다.
+// 실제 답변 검증은 배포 뒤 질문→답변 대조로 따로 합니다(docs/dots-review-2026-12-26.md).
 const PROBES: { q: string; expect: string[] }[] = [
   { q: "출퇴근 산재 지침 알려줘", expect: ["jaehae-116", "jaehae-047"] },
   { q: "출근하다가 빙판길에 넘어졌는데 산재 되나요", expect: ["jaehae-047", "jaehae-117"] },
   { q: "오토바이 타고 퇴근하다 사고났어요", expect: ["jaehae-117", "jaehae-047"] },
+  { q: "택배 일 하는데 집에서 터미널로 가다가 사고났어요", expect: ["jaehae-125", "jaehae-123"] },
+  { q: "택배회사와 위탁계약한 택배기사인데 제가 따로 산재보험 가입을 안 했어요. 출근길 사고도 되나요", expect: ["jaehae-125"] },
+  { q: "허리 수술 안 했는데 척추분절 불안정증이면 장해등급 나오나요", expect: ["jaehae-124"] },
+  { q: "반성문 식으로 시말서 쓰라는데 안 썼다고 징계한대요", expect: ["budang-044"] },
+  { q: "노동위원회 위원이 회사랑 아는 사이 같은데 바꿔달라고 할 수 있나요", expect: ["budang-045"] },
+  { q: "부당해고 심문회의에 증인을 부르고 싶은데 언제까지 신청해야 하나요", expect: ["budang-038"] },
+  { q: "조기재취업수당 언제 얼마나 받아요", expect: ["silup-034"] },
+  { q: "회사가 문 닫았는데 밀린 월급 나라에서 얼마까지 줘요", expect: ["wage-107"] },
   { q: "아파트 계단에서 굴렀는데 출근길이었어요", expect: ["jaehae-048", "jaehae-118"] },
   { q: "주말에 본가 갔다가 금요일 퇴근길에 사고", expect: ["jaehae-118"] },
   { q: "퇴근하고 마트 들렀다가 집에 가는 길에 다쳤어요", expect: ["jaehae-121", "jaehae-049"] },
@@ -31,9 +43,25 @@ const PROBES: { q: string; expect: string[] }[] = [
   { q: "일하다 기절해서 머리 다쳤는데 원래 병 때문이래요", expect: ["jaehae-089"] },
   { q: "산재 특별진찰 기간 치료비는 누가 내요", expect: ["jaehae-100"] },
   { q: "산재인데 상급병실 비용도 나오나요", expect: ["jaehae-103"] },
-  { q: "회사가 망했는데 대지급금 얼마까지 받아요", expect: ["wage-006", "wage-007"] },
+  { q: "회사가 망했는데 대지급금 얼마까지 받아요", expect: ["wage-006", "wage-007", "wage-024"] },
+  { q: "퇴사했는데 월급 두 달치를 못 받았어요 어디에 신고해요", expect: ["wage-009", "wage-010"] },
+  { q: "3년 넘은 밀린 월급도 받을 수 있나요", expect: ["wage-008"] },
+  { q: "3.3% 떼고 일했는데 퇴직금 받을 수 있나요", expect: ["wage-026"] },
+  { q: "월급이 늦게 나왔는데 이자도 받을 수 있나요", expect: ["wage-031", "wage-095"] },
+  { q: "대지급금 신청 기간이 정해져 있나요", expect: ["wage-045", "wage-007"] },
   { q: "괴롭힘 신고하면 회사가 뭘 해야 하나요", expect: ["goerop-001", "goerop-002"] },
   { q: "문자로 해고 통보 받았는데 효력 있나요", expect: ["budang-001"] },
+  { q: "부당해고 구제신청 언제까지 해야 돼요", expect: ["budang-002", "budang-038"] },
+  { q: "입사 4개월인데 당장 나가래요 해고예고수당 받나요", expect: ["budang-014"] },
+  { q: "계약직인데 재계약을 안 해준대요", expect: ["budang-007", "budang-040", "budang-041"] },
+  { q: "사직서 냈는데 취소하고 싶어요", expect: ["budang-026"] },
+  { q: "일 못한다고 해고당했어요", expect: ["budang-020", "budang-042", "budang-043"] },
+  { q: "공무원이 다치면 산재예요 공상이에요", expect: ["gongmu-001"] },
+  { q: "공무원 장해등급은 어떻게 정해요", expect: ["gongmu-004", "gongmu-027", "gongmu-028"] },
+  { q: "공무상 요양 불승인 났는데 어떻게 불복해요", expect: ["gongmu-005"] },
+  { q: "공무원 심사청구 180일 지나면 못 하나요", expect: ["gongmu-005"] },
+  { q: "소방관인데 허리디스크 공상 되나요", expect: ["gongmu-007", "gongmu-014", "gongmu-022"] },
+  { q: "경찰관이 우울증 걸리면 공상 인정돼요", expect: ["gongmu-012", "gongmu-020"] },
 ];
 
 const ALL = WIKI_BATCHES.flatMap((b) => b.chunks.map((chunk) => ({ chunk, batch: b.name })));
@@ -83,7 +111,13 @@ async function checkProbes(env: Required<Pick<CheckEnv, "AI" | "VECTORIZE">>) {
     top: found[i].map((m) => `${m.id} ${round(m.score)}`),
   }));
   const failed = results.filter((r) => !r.pass).map((r) => r.q);
-  return { ok: failed.length === 0, checked: results.length, failed, results };
+  return {
+    ok: failed.length === 0,
+    checked: results.length,
+    failed,
+    note: "expect ID 중 하나라도 검색되는지만 보는 점검입니다. 실제 답변의 정확성(금액·기한·예외, 보수표, 신분 구분)은 별도 검증이 필요합니다.",
+    results,
+  };
 }
 
 export async function handleRagCheck(url: URL, env: CheckEnv, ctx: ExecutionContext): Promise<CheckResult> {

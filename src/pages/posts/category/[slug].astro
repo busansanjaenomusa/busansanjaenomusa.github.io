@@ -2,19 +2,37 @@
 import Base from '../../../layouts/Base.astro';
 import PostList from '../../../components/PostList.astro';
 import CategoryChips from '../../../components/CategoryChips.astro';
+import AreaIntro from '../../../components/AreaIntro.astro';
 import { CATEGORIES } from '../../../data/categories';
+import { areaByCategory } from '../../../data/areas';
 import { getPosts } from '../../../data/posts';
+import { SITE, abs } from '../../../data/site';
 
 export function getStaticPaths() {
   return CATEGORIES.map((c) => ({ params: { slug: c.slug }, props: { name: c.name, image: c.image } }));
 }
 const { slug } = Astro.params;
 const { name, image } = Astro.props;
+const area = areaByCategory(name);
 const posts = (await getPosts()).filter((p) => p.data.category === name);
+const breadcrumb = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: '홈', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name, item: abs(`/posts/category/${slug}/`) },
+  ],
+};
 ---
-<Base title={`${name} 글`} description={`${name}에 관한 공인노무사 신명석의 글 모음입니다.`}>
+<Base
+  title={area ? `${name} 상담과 글` : `${name} 글`}
+  description={area ? `${area.lead} 부산 공인노무사 신명석의 ${name} 글 모음과 근로자 무료 상담 안내입니다.` : `${name}에 관한 공인노무사 신명석의 글 모음입니다.`}
+  jsonld={[breadcrumb]}
+>
   <div class="read article-head">
     <figure class="cat-banner"><img src={image} alt="" width="1200" height="800" loading="eager" decoding="async" /><h1>{name}</h1></figure>
+    {area && <AreaIntro area={area} />}
+    {area && <h2 class="title list-title">{name} 글</h2>}
     <CategoryChips current={slug} />
     <PostList posts={posts} empty="이 분류에는 아직 올라온 글이 없습니다." />
   </div>

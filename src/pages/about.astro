@@ -3,8 +3,9 @@ import Base from '../layouts/Base.astro';
 import { SITE } from '../data/site';
 import PageBanner from '../components/PageBanner.astro';
 import { PHOTOS } from '../data/photos';
+import { AREAS } from '../data/areas';
 ---
-<Base title="소개" description="20년 경력 공인노무사 신명석(대신노무법인 송정, 부산)을 소개합니다.">
+<Base title="소개" description="20년 경력 공인노무사 신명석(대신노무법인 송정, 부산)을 소개합니다. 임금체불, 해고, 산재, 공무상재해 근로자 상담을 합니다.">
   <PageBanner src={PHOTOS.about} kicker="20년 경력 공인노무사" title="공인노무사 신명석" />
   <div class="read article-head">
     {PHOTOS.profile && <img class="profile" src={PHOTOS.profile} alt="공인노무사 신명석" width="160" height="160" />}
@@ -16,9 +17,7 @@ import { PHOTOS } from '../data/photos';
       <p>상담하다 보면 "혼자 해 보려다 도저히 안 되겠더라"는 말씀을 가장 많이 듣습니다. 소견서 한 장, 계약서 문구 하나가 결과를 바꾸는 일이 많기 때문입니다.</p>
       <h2>주로 하는 일</h2>
       <ul>
-        <li>산재보상: 업무상 사고·직업병 신청, 장해급여, 심사·재심사</li>
-        <li>임금체불·퇴직금: 노동청 진정, 퇴직금 청구, 근로자성 판단</li>
-        <li>공무상 재해: 퇴직 공무원 장해급여 청구와 금액 검산</li>
+        {AREAS.map((a) => <li><a href={a.href}>{a.category}</a>: {a.does.join(', ')}</li>)}
       </ul>
       <h2>함께 하는 일</h2>
       <ul>

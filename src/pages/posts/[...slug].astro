@@ -7,6 +7,7 @@ import { getPosts, fmtDate, postUrl, isoDate } from '../../data/posts';
 import { categorySlug } from '../../data/categories';
 import { toolsForCategory } from '../../data/calculators';
 import { postImage } from '../../data/postImages';
+import { DISMISSAL_PAGE } from '../../data/areas';
 import { SITE, abs } from '../../data/site';
 
 export async function getStaticPaths() {
@@ -68,9 +69,10 @@ const breadcrumb = {
     <aside class="author" aria-label="글쓴이">
       <div class="mark" aria-hidden="true">신</div>
       <div>
-        <p><strong>공인노무사 신명석</strong> · {SITE.firm}<br />산재·직업병·공무상 재해, 임금체불·퇴직금·부당해고 상담</p>
+        <p><strong>공인노무사 신명석</strong> · {SITE.firm}<br />임금체불·퇴직금, 부당해고, 산재·직업병, 공무상 재해 상담</p>
         <div class="actions">
           <a class="btn primary" href={SITE.telHref}>전화 상담 {SITE.tel}</a>
+          {d.category === '부당해고·괴롭힘' && <a class="btn" href={DISMISSAL_PAGE}>부당해고 사건 안내</a>}
           <button type="button" class="btn" data-chat-open>AI 상담 도우미</button>
         </div>
       </div>

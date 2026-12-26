@@ -1,9 +1,10 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { SYSTEM_PROMPT } from "./prompt";
+import { PHOTO_PROMPT, SYSTEM_PROMPT } from "./prompt";
 import { pickKnowledge } from "./knowledge";
 import { retrieveWikiContext } from "./rag";
 import { handleRagCheck } from "./rag-check";
 import { syncWiki } from "./wiki-loader";
+import { isPhotoRequest, photoFetch, photoKey, PHOTO_DAILY_MAX, PHOTO_LIMIT_HINT, readPhotoForm } from "./photo";
 
 interface Env {
   ANTHROPIC_API_KEY: string;
@@ -20,7 +21,9 @@ const MODEL = "claude-sonnet-5-5";
 const MAX_QUESTIONS = 20; // 대화 한 번에 받는 방문자 질문 수 상한(토큰 절약)
 const MAX_TURNS = MAX_QUESTIONS * 2 - 1; // 질문 20번 + 그 사이 답변 19번
 const MAX_CHARS = 800; // 방문자 말 한 번의 글자 수 상한
-const MAX_TOKENS = 1536; // 답변 길이 상한
+const MAX_TOKENS = 2500; // 답변 길이 상한(1536에서는 긴 답이 중간에 잘렸습니다. 2026-12-26 점검)
+
+const PHOTO_MAX_TOKENS = 6000; // 사진 답변은 계산을 확인하는 생각 단계까지 이 안에서 씁니다
 
 const LIMIT_HINT =
   "AI 상담은 한 번에 질문 20번까지 이용하실 수 있습니다. 더 궁금하신 점은 전화 051-832-7227이나 상담 신청(/counsel/)으로 문의해 주세요. 노무사가 직접 자세히 안내해 드립니다.";
@@ -134,7 +137,9 @@ async function handleCounsel(body: unknown, request: Request, env: Env, headers:
     return json({ error: "오늘은 상담 신청을 이미 여러 번 남기셨습니다. 급하시면 전화 051-832-7227로 연락해 주세요." }, 429, headers);
   }
 
-  const text = [content, time ? `[연락 가능 시간] ${time}` : "", "[홈페이지 AI 상담 창에서 접수]"].filter(Boolean).join("\n\n");
+  // 부당해고 질문지(/dismissal/questionnaire/)에서 온 신청은 어디서 왔는지 알 수 있게 적습니다.
+  const from = b.source === "dismissal" ? "[홈페이지 부당해고 질문지에서 접수]" : "[홈페이지 AI 상담 창에서 접수]";
+  const text = [content, time ? `[연락 가능 시간] ${time}` : "", from].filter(Boolean).join("\n\n");
   const form = new URLSearchParams();
   form.set("entry.554916552", name);
   form.set("entry.1195509886", contact);
@@ -186,14 +191,32 @@ export default {
       const result = await handleRagCheck(new URL(request.url), env, ctx);
       return json(result.body, result.status, headers);
     }
+    const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+    // 사진 올리는 칸을 열 때 오늘 남은 장수를 보여 주기 위한 주소입니다.
+    if (request.method === "GET" && new URL(request.url).pathname === "/photo-left") {
+      if (origin !== env.ALLOWED_ORIGIN) return json({ error: "허용되지 않은 출처입니다." }, 403, headers);
+      try {
+        const n = Number((await env.DAILY.get(await photoKey(ip))) || 0);
+        return json({ left: Math.max(0, PHOTO_DAILY_MAX - n) }, 200, headers);
+      } catch {
+        return json({ error: "photo_kv" }, 503, headers);
+      }
+    }
     if (request.method !== "POST") return json({ error: "POST만 받습니다." }, 405, headers);
     if (origin !== env.ALLOWED_ORIGIN) return json({ error: "허용되지 않은 출처입니다." }, 403, headers);
 
     let body: unknown;
-    try {
-      body = await request.json();
-    } catch {
-      return json({ error: "잘못된 요청입니다." }, 400, headers);
+    let photos: Uint8Array[] = [];
+    if (isPhotoRequest(request)) {
+      const read = await readPhotoForm(request);
+      if (typeof read === "string") return json({ error: read }, 400, headers);
+      ({ body, photos } = read);
+    } else {
+      try {
+        body = await request.json();
+      } catch {
+        return json({ error: "잘못된 요청입니다." }, 400, headers);
+      }
     }
     if (new URL(request.url).pathname.replace(/\/+$/, "").endsWith("/counsel")) {
       return handleCounsel(body, request, env, headers);
@@ -202,7 +225,6 @@ export default {
     if (typeof turns === "string") return json({ error: turns }, 400, headers);
 
     // 하루 한도 확인. 저장소에 문제가 있으면 막지 않고 그대로 답합니다.
-    const ip = request.headers.get("CF-Connecting-IP") || "unknown";
     let key = "";
     let used = 0;
     try {
@@ -212,6 +234,26 @@ export default {
       console.error("daily_read_error");
     }
     if (used >= DAILY_MAX) return json({ error: DAILY_HINT, daily_limit: true }, 429, headers);
+
+    // 사진 장수 확인. 사진은 비용이 더 들어서, 셀 수 없으면 받지 않습니다. 먼저 더해 두고 답을 못 만들면 되돌립니다.
+    let returnPhotos = async () => {};
+    if (photos.length) {
+      try {
+        const pk = await photoKey(ip);
+        const before = Number((await env.DAILY.get(pk)) || 0);
+        if (before + photos.length > PHOTO_DAILY_MAX) {
+          return json({ error: PHOTO_LIMIT_HINT, photo_left: Math.max(0, PHOTO_DAILY_MAX - before) }, 429, headers);
+        }
+        const save = (n: number) => env.DAILY.put(pk, String(n), { expirationTtl: 2 * 24 * 3600 });
+        await save(before + photos.length);
+        returnPhotos = async () => {
+          try { await save(before); } catch { console.error("photo_kv_return_error"); }
+        };
+      } catch {
+        console.error("photo_kv_error");
+        return json({ error: "지금은 사진을 받을 수 없습니다. 궁금한 내용을 글로 적어 물어봐 주세요." }, 503, headers);
+      }
+    }
 
     // 최근 질문 3개에 맞는 분야의 공개 기준 자료만 지침 뒤에 붙입니다.
     const recentUserText = turns.filter((t) => t.role === "user").slice(-3).map((t) => t.content).join(" ");
@@ -228,23 +270,49 @@ export default {
       console.error("rag_unhandled", err instanceof Error ? err.message : "unknown");
     }
 
-    const extra = [knowledge, wiki].filter(Boolean).join("\n\n");
+    const extra = [knowledge, wiki, photos.length ? PHOTO_PROMPT : ""].filter(Boolean).join("\n\n");
     const system = extra
       ? [{ type: "text" as const, text: SYSTEM_PROMPT }, { type: "text" as const, text: extra }]
       : SYSTEM_PROMPT;
 
-    const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
+    // 사진은 올린 질문에만 한 번 붙입니다. 이어지는 질문은 답변에 적힌 '사진에서 읽은 내용'으로 답합니다.
+    const marks = photos.map(() => `photo-${crypto.randomUUID()}`);
+    const messages: Anthropic.MessageParam[] = photos.length
+      ? [
+          ...turns.slice(0, -1),
+          {
+            role: "user",
+            content: [
+              ...marks.map((data) => ({
+                type: "image" as const,
+                source: { type: "base64" as const, media_type: "image/jpeg" as const, data },
+              })),
+              { type: "text" as const, text: lastUser },
+            ],
+          },
+        ]
+      : turns;
+
+    const client = new Anthropic({
+      apiKey: env.ANTHROPIC_API_KEY,
+      ...(photos.length ? { fetch: photoFetch(photos, marks) } : {}),
+    });
     try {
       // Claude Sonnet 5.5: 생각 단계는 끄고(between_tools, effort low), 안내 답변만 받습니다.
       // between_tools는 Sonnet 5.5 전용이라 대체 모델(fallbacks)은 쓰지 않고, 거절되면 아래에서 상담 안내 문구로 바꿉니다.
       const response = await client.messages.create({
         model: MODEL,
-        max_tokens: MAX_TOKENS,
-        thinking: { type: "between_tools" },
-        output_config: { effort: "low" },
-        cache_control: { type: "ephemeral" },
+        // 사진은 숫자를 맞춰 봐야 해서 생각 단계를 켭니다. 다시 보내지 않으므로 캐시에는 넣지 않습니다.
+        ...(photos.length
+          ? { max_tokens: PHOTO_MAX_TOKENS, thinking: { type: "adaptive" as const }, output_config: { effort: "medium" as const } }
+          : {
+              max_tokens: MAX_TOKENS,
+              thinking: { type: "between_tools" as const },
+              output_config: { effort: "low" as const },
+              cache_control: { type: "ephemeral" as const },
+            }),
         system,
-        messages: turns,
+        messages,
       });
 
       if (response.stop_reason === "refusal") {
@@ -267,9 +335,10 @@ export default {
           console.error("daily_write_error");
         }
       }
-      return json({ reply }, 200, headers);
+      return json({ reply, ...(photos.length ? { photo: true } : {}) }, 200, headers);
     } catch (err) {
-      // 대화 내용은 기록하지 않고, 오류 종류만 남깁니다.
+      // 대화 내용과 사진은 기록하지 않고, 오류 종류만 남깁니다.
+      await returnPhotos();
       if (err instanceof Anthropic.RateLimitError) {
         return json({ error: "지금 문의가 많습니다. 잠시 뒤 다시 시도해 주세요." }, 429, headers);
       }
