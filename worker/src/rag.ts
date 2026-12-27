@@ -42,6 +42,15 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   });
 }
 
+// 개인정보(질문 원문·조각 ID) 없이 건수만 남깁니다. Workers Logs에서 "rag_stats" 줄 수가 채팅 수,
+// embed_inputs 합이 임베딩 입력 수, queries 합이 검색 횟수, static_only=true 건수가 정적 자료만 쓴 횟수입니다.
+function logStats(embedInputs: number, queries: number, queryOk: number, queryFail: number, staticOnly: boolean, reason: string): void {
+  console.log(
+    "rag_stats",
+    JSON.stringify({ embed_inputs: embedInputs, queries, query_ok: queryOk, query_fail: queryFail, static_only: staticOnly, reason }),
+  );
+}
+
 function asString(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
 }
@@ -72,7 +81,11 @@ export async function retrieveWikiContext(question: string, env: RagBindings, pr
   const previous = previousQuestion.replace(/\s+/g, " ").trim();
   const queries = [text.slice(0, 800)];
   if (previous) queries.push(`${previous.slice(0, 400)} ${text.slice(0, 400)}`);
-  if (!env.AI || !env.VECTORIZE) return "";
+  const embedInputs = queries.length;
+  if (!env.AI || !env.VECTORIZE) {
+    logStats(0, 0, 0, 0, true, "no_binding");
+    return "";
+  }
 
   let vectors: number[][] = [];
   try {
@@ -80,23 +93,42 @@ export async function retrieveWikiContext(question: string, env: RagBindings, pr
     vectors = ((embedded as { data?: number[][] })?.data ?? []).filter((v) => Array.isArray(v) && v.length > 0);
     if (vectors.length === 0) {
       console.error("rag_embed_empty");
+      logStats(embedInputs, 0, 0, 0, true, "embed_empty");
       return "";
     }
   } catch (err) {
     console.error("rag_embed_error", err instanceof Error ? err.message : "unknown");
+    logStats(embedInputs, 0, 0, 0, true, "embed_error");
     return "";
   }
 
   let matches: VectorizeMatch[] = [];
+  let queryOk = 0;
+  let queryFail = 0;
+  const queryCount = vectors.length;
   try {
     const index = env.VECTORIZE;
-    const results = await withTimeout(
-      Promise.all(vectors.map((v) => index.query(v, { topK: TOP_K, returnMetadata: "all", returnValues: false }))),
-      TIMEOUT_MS,
+    // 검색은 서로 독립입니다. 한쪽이 실패하거나 4초를 넘겨도 다른 쪽 성공분은 살립니다(검색마다 4초 제한).
+    const settled = await Promise.allSettled(
+      vectors.map((v) => withTimeout(index.query(v, { topK: TOP_K, returnMetadata: "all", returnValues: false }), TIMEOUT_MS)),
     );
-    // 두 검색에 모두 나온 조각은 높은 점수 하나만 남기고, 점수 순으로 TOP_K개를 고릅니다.
+    const results: VectorizeMatch[][] = [];
+    for (const [i, result] of settled.entries()) {
+      if (result.status === "fulfilled") {
+        queryOk += 1;
+        results.push(result.value?.matches ?? []);
+      } else {
+        queryFail += 1;
+        console.error("rag_query_error", i + 1, result.reason instanceof Error ? result.reason.message : "unknown");
+      }
+    }
+    if (queryOk === 0) {
+      logStats(embedInputs, queryCount, queryOk, queryFail, true, "query_error");
+      return "";
+    }
+    // 검색들에 모두 나온 조각은 높은 점수 하나만 남기고, 점수 순으로 TOP_K개를 고릅니다.
     const best = new Map<string, VectorizeMatch>();
-    for (const m of results.flatMap((r) => r?.matches ?? [])) {
+    for (const m of results.flat()) {
       if (typeof m.score !== "number" || m.score < MIN_SCORE) continue;
       const kept = best.get(m.id);
       if (!kept || m.score > kept.score) best.set(m.id, m);
@@ -104,10 +136,14 @@ export async function retrieveWikiContext(question: string, env: RagBindings, pr
     matches = [...best.values()].sort((a, b) => b.score - a.score).slice(0, TOP_K);
   } catch (err) {
     console.error("rag_query_error", err instanceof Error ? err.message : "unknown");
+    logStats(embedInputs, queryCount, queryOk, queryFail, true, "query_error");
     return "";
   }
 
-  if (matches.length === 0) return "";
+  if (matches.length === 0) {
+    logStats(embedInputs, queryCount, queryOk, queryFail, true, "no_match");
+    return "";
+  }
 
   const parts: string[] = [];
   let used = 0;
@@ -122,7 +158,11 @@ export async function retrieveWikiContext(question: string, env: RagBindings, pr
     parts.push(block);
     used += block.length;
   }
-  if (parts.length === 0) return "";
+  if (parts.length === 0) {
+    logStats(embedInputs, queryCount, queryOk, queryFail, true, "no_context");
+    return "";
+  }
+  logStats(embedInputs, queryCount, queryOk, queryFail, false, "ok");
 
   return [
     "## 위키 참고 자료 (사무소가 정리한 공개 기준 요약)",
