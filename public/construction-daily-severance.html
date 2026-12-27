@@ -380,7 +380,7 @@ $("cals").addEventListener("click", e => {
 });
 
 // ---------- 산정 ----------
-const P = id => parseFloat($(id).value) || 0;
+const P = id => Math.max(0, parseFloat($(id).value) || 0);
 function mainDays(){ return Object.keys(state.days).filter(k=>state.days[k].s===1).map(toN).sort((x,y)=>x-y); }
 function currentWindow(){
   const md = mainDays(); if (!md.length) return null;
@@ -411,8 +411,10 @@ function analyzeContinuity(md){
 
 function calc(){
   save();
-  const md = mainDays(); const out = $("result"); $("resultSection").hidden = false;
-  if (!md.length){ out.innerHTML = `<div class="flag bad">본 현장 근로일이 입력되지 않았습니다.</div>`; return; }
+  const entered = mainDays(); const out = $("result"); $("resultSection").hidden = false;
+  if (!entered.length){ out.innerHTML = `<div class="flag bad">본 현장 근로일이 입력되지 않았습니다.</div>`; return; }
+  const md = entered.filter(n => n < currentWindow().retire); // 퇴직일 이후 근로일 제외
+  if (!md.length){ out.innerHTML = `<div class="flag bad">퇴직일 이전의 본 현장 근로일이 없습니다. 퇴직일을 확인해 주세요.</div>`; return; }
   const warns = [];
   const gaps = analyzeContinuity(md);
   const brks = gaps.filter(g=>g.broken);
