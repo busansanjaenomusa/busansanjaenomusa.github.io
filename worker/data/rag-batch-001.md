@@ -91,3 +91,4 @@
 - `npx tsc --noEmit` 통과
 - `npx wrangler deploy --dry-run` 통과 — 바인딩 `DAILY`(KV), `VECTORIZE`(busansanjae-wiki), `AI` 인식 확인
 - 적재 스크립트는 모의 API로 임베딩→업서트 전 과정 확인(실제 Cloudflare 호출은 인덱스·토큰 필요)
+- 2026-12-28 닷츠 검수 후속: gongmu-003 상급병실을 고시 제5조 제1항·제3항·제4항대로 나눠 적었습니다(일반 7일, 특정 상태 연속 25일과 화상·집단감염 연장, 1인 병실 등이 없어 특실을 쓴 경우 1인 병실로 봄).
