@@ -2,7 +2,8 @@
 import { SITE } from '../data/site';
 import { AREAS } from '../data/areas';
 import ChannelIcon from './ChannelIcon.astro';
-const year = new Date().getFullYear();
+// 빌드 서버(GitHub Actions)는 UTC라 해가 바뀐 직후 한국 시각 새벽에는 전 해가 찍힌다. 한국 시간 기준으로 계산한다.
+const year = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Seoul', year: 'numeric' }).format(new Date());
 const links = [
   { kind: 'youtube', name: '유튜브', href: 'https://www.youtube.com/@busansanjae' },
   { kind: 'blog', name: '네이버 블로그', href: SITE.blog },

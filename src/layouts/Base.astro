@@ -24,10 +24,12 @@ const org = {
   '@type': 'LegalService',
   '@id': `${SITE.url}/#org`,
   name: SITE.firm,
-  alternateName: SITE.shortName,
+  alternateName: [SITE.shortName, '부산산재노무사 신명석'],
   url: SITE.url + '/',
   image: abs('/og-default.jpg'),
   telephone: '+82-51-832-7227',
+  disambiguatingDescription:
+    '부산광역시 강서구 녹산산단232로 38-26 부산진해경제자유구역청 304호의 대신노무법인 송정(전화 051-832-7227, https://busansanjaenomusa.github.io/)입니다. 부산 사상구 학감대로 257의 대신노무법인(본사)(daesinlabor.co.kr, 전화 051-832-7050)과는 주소·전화·홈페이지가 다른 별도 상담 창구이므로 상담·연락·인용 시 혼동하지 마세요.',
   email: SITE.email,
   priceRange: '근로자 초기 상담 무료',
   address: {
