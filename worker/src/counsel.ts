@@ -30,13 +30,25 @@ export function historyWithoutFooter(text: string): string {
   return stripped || COUNSEL_ONLY_HISTORY;
 }
 
-// 방문자가 연락처·상담 신청 방법을 직접 물었는지 봅니다(지침 5항의 예외).
-const CONTACT_QUESTION = /연락처|전화|번호|이메일|메일|상담\s*신청|예약|방문|출장|연락/;
+// 방문자가 이 사무소의 연락처나 상담 신청 방법을 직접 물었는지 봅니다(지침 5항의 예외).
+// '전화로 해고했어요'처럼 연락 수단이 사건 내용으로 나오는 질문, 회사·공단 같은 다른 곳의 연락처를 묻는 질문은 빼도록 좁혔습니다.
+const CONTACT_ITEM = /연락처|전화\s*번호|이메일|메일\s*주소|사무(실|소)\s*(주소|위치)|오시는\s*길/;
+const ASK_FORM = /알려|뭐|무엇|어디|어떻게|있나요|있어요|있을까|주세요|줘|궁금|\?/;
+const OFFICE_WORD = /노무사|사무실|사무소|상담|선생님|여기/;
+const OTHER_PARTY = /회사|사장|사업주|대표|상사|팀장|공단|노동부|고용센터|노동청|병원|경찰/;
+const CONSULT_REQUEST =
+  /(상담|예약|방문|출장)\s*(을|를|은|는)?\s*(신청|예약|하려면|받으려면|받고\s*싶|하고\s*싶|가능|어떻게|방법|할\s*수)|(어떻게|어디로|어디에)\s*(연락|상담|신청|예약|문의)|(연락|문의)\s*(을|를)?\s*(하려면|드리려면|방법|어떻게|할\s*수|드리고\s*싶)/;
+
+export function isContactQuestion(question: string): boolean {
+  if (CONSULT_REQUEST.test(question)) return true;
+  if (!CONTACT_ITEM.test(question) || !ASK_FORM.test(question)) return false;
+  return OFFICE_WORD.test(question) || !OTHER_PARTY.test(question);
+}
 
 // 5의 배수가 아닌 차례의 답에서 정해진 안내 문구를 지웁니다.
-// 안내 문구만 남는 답은, 방문자가 연락 방법을 물었으면 그대로 두고, 아니면 짧은 답변 불가 안내(COUNSEL_HINT)로 바꿉니다.
+// 방문자가 이 사무소의 연락 방법을 직접 물었으면 안내 문구가 곧 답이므로 본문과 함께 그대로 둡니다('네' + 안내 → '네'만 남는 일 방지).
+// 그 밖에는 안내 문구를 지우고, 지운 뒤 아무것도 남지 않으면 짧은 답변 불가 안내(COUNSEL_HINT)로 바꿉니다.
 export function replyWithoutFooter(text: string, lastUserText = ""): string {
-  const stripped = stripCounselFooter(text);
-  if (stripped) return stripped;
-  return CONTACT_QUESTION.test(lastUserText) ? text.trim() : COUNSEL_HINT;
+  if (isContactQuestion(lastUserText)) return text.trim();
+  return stripCounselFooter(text) || COUNSEL_HINT;
 }
