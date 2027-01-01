@@ -43,6 +43,8 @@ const FILLER_ONLY = /^(네|예|넵|넹|응|알겠습니다|좋습니다|그럼�
 // 지운 뒤 답이 비거나 맞장구뿐이면 COUNSEL_FALLBACK을 보냅니다. 5의 배수 차례에는 index.ts가 안내 문구를 붙입니다.
 export function replyWithoutFooter(text: string): string {
   const stripped = stripCounselFooter(text).trim();
+  // 지울 안내 문구가 처음부터 없었으면('감사합니다.' 같은 답도) 원래 답을 그대로 둡니다(2027-01-01 닷츠 20:48 검수).
+  if (stripped === text.trim()) return text.trim();
   if (!stripped || FILLER_ONLY.test(stripped)) return COUNSEL_FALLBACK;
   return stripped;
 }
