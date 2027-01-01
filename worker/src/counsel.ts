@@ -42,8 +42,18 @@ const OTHER_PARTY =
 const CONSULT_REQUEST =
   /(상담|예약|방문|출장)\s*(을|를|은|는)?\s*(신청|예약|하려면|받으려면|받고\s*싶|하고\s*싶|가능|어떻게|방법|할\s*수)|(어떻게|어디로|어디에)\s*(연락|상담|신청|예약|문의)|(연락|문의)\s*(을|를)?\s*(하려면|드리려면|방법|어떻게|할\s*수|드리고\s*싶)/;
 
+// '회사에서 다쳤는데 상담 예약하려면?'처럼 회사·공단이 사건 내용으로만 나오고 상담을 청하는 질문은 이 사무소에 묻는 것으로 봅니다.
+// '공단 상담 신청', '고용센터 방문 예약'처럼 기관 이름이 상담·예약에 바로 붙으면 그 기관에 묻는 것으로 봅니다.
+const CONSULT_SEEK =
+  /(상담|예약)\s*(을|를|은|는)?\s*(신청|예약|하려면|받으려면|받고\s*싶|하고\s*싶|가능|어떻게|방법|할\s*수|받을\s*수)|(어떻게|어디로|어디에|어디서)\s*(상담|예약)/;
+const OTHER_PARTY_CONSULT = new RegExp(
+  `(${OTHER_PARTY.source})(에서|에|의|이랑|과|와)?\\s*(전화|방문|대면|온라인)?\\s*(상담|예약)`,
+);
+
 export function isContactQuestion(question: string): boolean {
-  if (OTHER_PARTY.test(question) && !OFFICE_WORD.test(question)) return false;
+  if (OTHER_PARTY.test(question) && !OFFICE_WORD.test(question)) {
+    return CONSULT_SEEK.test(question) && !OTHER_PARTY_CONSULT.test(question);
+  }
   if (CONSULT_REQUEST.test(question)) return true;
   return CONTACT_ITEM.test(question) && ASK_FORM.test(question);
 }
