@@ -325,7 +325,7 @@ export default {
       if (questionNo % COUNSEL_EVERY === 0) {
         if (!reply.includes("051-832-7227")) reply = `${reply}\n\n${COUNSEL_FOOTER}`;
       } else {
-        reply = replyWithoutFooter(reply, lastUser);
+        reply = replyWithoutFooter(reply);
       }
       if (key) {
         try {
