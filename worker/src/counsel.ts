@@ -30,13 +30,19 @@ export function historyWithoutFooter(text: string): string {
   return stripped || COUNSEL_ONLY_HISTORY;
 }
 
-// 5의 배수가 아닌 차례의 답에서 정해진 안내 문구를 지웁니다.
-// 질문이 연락처 질문인지 낱말로 가려내지 않습니다(다른 기관 이름·사건 배경과 섞여 세 번 잘못 갈렸습니다, 2027-01-01 닷츠 검수).
-// 대신 답 자체를 봅니다. 안내 문구를 지우고 남는 글이 짧아 혼자 답이 되지 않으면('네' 같은 한두 마디이거나 아무것도 없으면)
-// 안내 문구가 곧 답이므로 지우지 않고 그대로 둡니다. 연락처를 묻는 답은 지침 5항대로 모델이 자기 말로 씁니다.
-export const MIN_STANDALONE_CHARS = 15;
+// 안내 문구를 지운 뒤 남는 답이 비었거나 '네' 같은 맞장구뿐일 때 대신 보내는 문장입니다.
+// 연락처를 물은 방문자에게는 직접 답이 되고, 다른 질문이었어도 상담 길을 알려 주는 안전한 답이 됩니다.
+export const COUNSEL_FALLBACK =
+  "노무사 상담은 전화 051-832-7227이나 이 대화창 아래 '노무사에게 상담 신청 남기기' 버튼으로 신청하실 수 있습니다.";
 
+// 맞장구만 남은 경우('네', '예.', '알겠습니다!' 등)는 혼자 답이 되지 않으므로 빈 답으로 봅니다.
+const FILLER_ONLY = /^(네|예|넵|넹|응|알겠습니다|좋습니다|그럼요|물론입니다|물론이죠|감사합니다)[\s.,!~…]*$/;
+
+// 5의 배수가 아닌 차례의 답에서는 정해진 안내 문구를 길이나 질문과 상관없이 늘 지웁니다(2027-01-01 닷츠 19:56 검수).
+// 질문 낱말이나 답 길이로 목적을 짐작하지 않습니다. 연락처를 묻는 답은 지침 5항대로 모델이 자기 말로 씁니다.
+// 지운 뒤 답이 비거나 맞장구뿐이면 COUNSEL_FALLBACK을 보냅니다. 5의 배수 차례에는 index.ts가 안내 문구를 붙입니다.
 export function replyWithoutFooter(text: string): string {
-  const stripped = stripCounselFooter(text);
-  return stripped.replace(/\s/g, "").length >= MIN_STANDALONE_CHARS ? stripped : text.trim();
+  const stripped = stripCounselFooter(text).trim();
+  if (!stripped || FILLER_ONLY.test(stripped)) return COUNSEL_FALLBACK;
+  return stripped;
 }
