@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { PHOTO_PROMPT, SYSTEM_PROMPT } from "./prompt";
 import { pickKnowledge } from "./knowledge";
-import { COUNSEL_EVERY, COUNSEL_FOOTER, COUNSEL_HINT, stripCounselFooter } from "./counsel";
+import { COUNSEL_EVERY, COUNSEL_FOOTER, COUNSEL_HINT, historyWithoutFooter, replyWithoutFooter } from "./counsel";
 import { retrieveWikiContext } from "./rag";
 import { handleRagCheck } from "./rag-check";
 import { syncWiki } from "./wiki-loader";
@@ -287,7 +287,7 @@ export default {
         ]
       : turns;
     const modelMessages: Anthropic.MessageParam[] = messages.map((m) =>
-      m.role === "assistant" && typeof m.content === "string" ? { ...m, content: stripCounselFooter(m.content) || m.content } : m,
+      m.role === "assistant" && typeof m.content === "string" ? { ...m, content: historyWithoutFooter(m.content) } : m,
     );
 
     const client = new Anthropic({
@@ -325,7 +325,7 @@ export default {
       if (questionNo % COUNSEL_EVERY === 0) {
         if (!reply.includes("051-832-7227")) reply = `${reply}\n\n${COUNSEL_FOOTER}`;
       } else {
-        reply = stripCounselFooter(reply) || reply;
+        reply = replyWithoutFooter(reply, lastUser);
       }
       if (key) {
         try {
