@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { PHOTO_PROMPT, SYSTEM_PROMPT } from "./prompt";
 import { pickKnowledge } from "./knowledge";
+import { COUNSEL_EVERY, COUNSEL_FOOTER, COUNSEL_HINT, historyWithoutFooter, replyWithoutFooter } from "./counsel";
 import { retrieveWikiContext } from "./rag";
 import { handleRagCheck } from "./rag-check";
 import { syncWiki } from "./wiki-loader";
@@ -40,13 +41,6 @@ async function dailyKey(ip: string): Promise<string> {
   const hex = [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
   return `d:${day}:${hex.slice(0, 32)}`;
 }
-
-// 질문 5번째·10번째·15번째…(5의 배수)에만 답변 끝에 붙이는 상담 안내입니다.
-const COUNSEL_EVERY = 5;
-const COUNSEL_FOOTER =
-  "노무사의 답변이 필요하시면 아래 '노무사에게 상담 신청 남기기' 버튼으로 간단한 상황과 연락처를 남겨 주세요. 노무사에게 바로 전달되어 연락드립니다. 급하시면 전화 051-832-7227로 연락해 주세요.";
-const COUNSEL_HINT =
-  "이 질문은 제가 답하기 어렵습니다. 상담 신청(/counsel/)이나 전화 051-832-7227로 문의해 주세요.";
 
 function cors(env: Env, origin: string | null): Record<string, string> {
   const allowed = origin === env.ALLOWED_ORIGIN ? origin : env.ALLOWED_ORIGIN;
@@ -292,6 +286,9 @@ export default {
           },
         ]
       : turns;
+    const modelMessages: Anthropic.MessageParam[] = messages.map((m) =>
+      m.role === "assistant" && typeof m.content === "string" ? { ...m, content: historyWithoutFooter(m.content) } : m,
+    );
 
     const client = new Anthropic({
       apiKey: env.ANTHROPIC_API_KEY,
@@ -312,7 +309,7 @@ export default {
               cache_control: { type: "ephemeral" as const },
             }),
         system,
-        messages,
+        messages: modelMessages,
       });
 
       if (response.stop_reason === "refusal") {
@@ -325,8 +322,10 @@ export default {
       if (!text) return json({ reply: COUNSEL_HINT }, 200, headers);
       let reply = response.stop_reason === "max_tokens" ? `${text}…` : text;
       const questionNo = turns.filter((t) => t.role === "user").length;
-      if (questionNo % COUNSEL_EVERY === 0 && !reply.includes("051-832-7227")) {
-        reply = `${reply}\n\n${COUNSEL_FOOTER}`;
+      if (questionNo % COUNSEL_EVERY === 0) {
+        if (!reply.includes("051-832-7227")) reply = `${reply}\n\n${COUNSEL_FOOTER}`;
+      } else {
+        reply = replyWithoutFooter(reply);
       }
       if (key) {
         try {
